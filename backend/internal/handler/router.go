@@ -1,0 +1,24 @@
+package handler
+
+import (
+	"github.com/gin-gonic/gin"
+)
+
+func SetupRouter() *gin.Engine {
+	r := gin.Default()
+
+	api := r.Group("/api/v1")
+	{
+		userHandler := NewUserHandler()
+
+		users := api.Group("/users")
+		{
+			users.GET("/:id", userHandler.GetProfile)
+			users.GET("/:id/restrictions", userHandler.GetRestrictions)
+			users.POST("", userHandler.CreateUser)
+			users.POST("/:id/restrictions", userHandler.AddRestriction)
+		}
+	}
+
+	return r
+}
