@@ -18,6 +18,18 @@ func SetupRouter() *gin.Engine {
 			users.POST("", userHandler.CreateUser)
 			users.POST("/:id/restrictions", userHandler.AddRestriction)
 		}
+
+		categoryHandler := NewCategoryHandler()
+		categories := api.Group("/categories")
+		{
+			categories.GET("", categoryHandler.ListCategory)
+		}
+
+		ingredientHandler := NewIngredientHandler()
+		ingredients := api.Group("/ingredients")
+		{
+			ingredients.GET("", ingredientHandler.ListIngredients)
+		}
 	}
 
 	return r
