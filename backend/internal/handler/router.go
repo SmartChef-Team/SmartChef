@@ -30,6 +30,12 @@ func SetupRouter() *gin.Engine {
 		{
 			ingredients.GET("", ingredientHandler.ListIngredients)
 		}
+        		mealPlanHandler := NewMealPlanHandler()
+		mealPlans := api.Group("/meal-plans")
+		{
+			mealPlans.GET("", mealPlanHandler.GetMealPlans)
+			mealPlans.POST("", mealPlanHandler.CreateMealPlan)
+		}
 	}
 
 	return r
