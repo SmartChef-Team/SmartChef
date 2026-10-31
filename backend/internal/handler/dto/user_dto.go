@@ -4,6 +4,7 @@ type CreateUserRequest struct {
 	Email      string `json:"email" binding:"required,email"`
 	Password   string `json:"password" binding:"required,min=6"`
 	FamilySize int    `json:"family_size" binding:"required,gt=0"`
+	Address    string `json:"address"`
 }
 
 type AddRestrictionRequest struct {
@@ -15,4 +16,5 @@ type UserResponse struct {
 	ID         int64  `json:"id"`
 	Email      string `json:"email"`
 	FamilySize int    `json:"family_size"`
+	Address    string `json:"address"`
 }
