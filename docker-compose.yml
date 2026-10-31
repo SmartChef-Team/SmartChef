@@ -1,7 +1,7 @@
 services:
   # 1. База данных PostgreSQL
   db:
-    image: postgres:16-alpine
+    image: mirror.gcr.io/library/postgres:16-alpine
     container_name: smartchef-db
     restart: always
     environment:
@@ -17,11 +17,11 @@ services:
 
   # 2. Веб-интерфейс для просмотра базы данных (Adminer)
   adminer:
-    image: adminer:latest
+    image: ghcr.io/quenchworks/images/adminer:6.0.2
     container_name: smartchef-adminer
     restart: always
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       - db
 

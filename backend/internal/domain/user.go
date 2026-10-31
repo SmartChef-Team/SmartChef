@@ -8,6 +8,7 @@ type User struct {
 	PasswordHash string    `db:"password_hash" json:"-"`
 	FamilySize   int       `db:"family_size" json:"family_size"`
 	CreatedAt    time.Time `db:"created_at" json:"created_at"`
+	Address      string    `db:"address" json:"address"`
 }
 
 type UserRestriction struct {

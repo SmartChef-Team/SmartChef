@@ -4,12 +4,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter() *gin.Engine {
+func SetupRouter(userHandler *UserHandler) *gin.Engine {
 	r := gin.Default()
 
 	api := r.Group("/api/v1")
 	{
-		userHandler := NewUserHandler()
 
 		users := api.Group("/users")
 		{
@@ -30,7 +29,7 @@ func SetupRouter() *gin.Engine {
 		{
 			ingredients.GET("", ingredientHandler.ListIngredients)
 		}
-        		mealPlanHandler := NewMealPlanHandler()
+		mealPlanHandler := NewMealPlanHandler()
 		mealPlans := api.Group("/meal-plans")
 		{
 			mealPlans.GET("", mealPlanHandler.GetMealPlans)
