@@ -4,7 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter() *gin.Engine {
+func SetupRouter(categoryHandler *CategoryHandler, ingredientHandler *IngredientHandler) *gin.Engine {
 	r := gin.Default()
 
 	api := r.Group("/api/v1")
@@ -19,13 +19,11 @@ func SetupRouter() *gin.Engine {
 			users.POST("/:id/restrictions", userHandler.AddRestriction)
 		}
 
-		categoryHandler := NewCategoryHandler()
 		categories := api.Group("/categories")
 		{
 			categories.GET("", categoryHandler.ListCategory)
 		}
 
-		ingredientHandler := NewIngredientHandler()
 		ingredients := api.Group("/ingredients")
 		{
 			ingredients.GET("", ingredientHandler.ListIngredients)

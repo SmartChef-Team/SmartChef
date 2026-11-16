@@ -21,9 +21,20 @@ services:
     container_name: smartchef-adminer
     restart: always
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       - db
+
+  # Запускается вручную: docker compose run --rm migrate up
+  migrate:
+    image: migrate/migrate:v4.18.3
+    profiles: [tools]
+    volumes:
+      - ./backend/migrations:/migrations:ro
+    entrypoint:
+      - migrate
+      - -path=/migrations
+      - -database=postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-smartchef}?sslmode=disable
 
 volumes:
   postgres_data:
