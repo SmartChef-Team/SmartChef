@@ -298,3 +298,18 @@ button:focus-visible {
   font-size: 14px;
 }
 
+/* Текстовая кнопка-ссылка */
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--c-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.link-btn:hover {
+  color: var(--c-green);
+}
+
