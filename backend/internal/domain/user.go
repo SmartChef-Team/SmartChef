@@ -3,12 +3,13 @@ package domain
 import "time"
 
 type User struct {
-	ID           int64     `db:"id" json:"id"`
-	Email        string    `db:"email" json:"email"`
-	PasswordHash string    `db:"password_hash" json:"-"`
-	FamilySize   int       `db:"family_size" json:"family_size"`
-	CreatedAt    time.Time `db:"created_at" json:"created_at"`
-	Address      string    `db:"address" json:"address"`
+	ID              int64      `db:"id" json:"id"`
+	Email           string     `db:"email" json:"email"`
+	PasswordHash    string     `db:"password_hash" json:"-"`
+	FamilySize      *int       `db:"family_size" json:"family_size"`
+	EmailVerifiedAt *time.Time `db:"email_verified_at" json:"email_verified_at"`
+	CreatedAt       time.Time  `db:"created_at" json:"created_at"`
+	Address         string     `db:"address" json:"address"`
 }
 
 type UserRestriction struct {

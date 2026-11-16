@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"log"
 	"net/http"
 	"strconv"
 
@@ -61,37 +60,6 @@ func (h *UserHandler) GetRestrictions(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, restrictions)
-}
-
-func (h *UserHandler) CreateUser(c *gin.Context) {
-	var req dto.CreateUserRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	hashedPassword := "hash_" + req.Password
-
-	newUser := &domain.User{
-		Email:        req.Email,
-		PasswordHash: hashedPassword,
-		FamilySize:   req.FamilySize,
-		Address:      req.Address,
-	}
-
-	createdUser, err := h.repo.Create(c.Request.Context(), newUser)
-	if err != nil {
-		log.Printf("DB error: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not create user"})
-		return
-	}
-	response := dto.UserResponse{
-		ID:         createdUser.ID,
-		Email:      createdUser.Email,
-		FamilySize: createdUser.FamilySize,
-		Address:    createdUser.Address,
-	}
-	c.JSON(http.StatusCreated, response)
 }
 
 func (h *UserHandler) AddRestriction(c *gin.Context) {
