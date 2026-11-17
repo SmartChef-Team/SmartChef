@@ -1,0 +1,320 @@
+/*
+ * Дизайн-токены и базовые стили SmartChef.
+ * Классы повторяют дизайн-макет: pg, hd, lg, nv, mn, cd, bt, b2, tb, hn...
+ */
+
+:root {
+  /* Палитра из дизайн-макета */
+  --c-green: #2f6b4f;      /* основной акцент, кнопки, активные ссылки */
+  --c-green-dark: #1f4d38; /* тёмно-зелёный текст на плашках */
+  --c-red: #c8431f;        /* акцент логотипа и ошибки */
+  --c-text: #1f2a24;       /* основной текст */
+  --c-muted: #4a5750;      /* вторичный текст */
+  --c-bg: #fbf8f3;         /* фон страницы */
+  --c-card: #ffffff;       /* фон карточек */
+  --c-border: #e6dfd2;     /* границы карточек и хедера */
+  --c-input-border: #b9b09f;
+  --c-green-soft: #e4efe8; /* светло-зелёные плашки */
+  --c-row-border: #eee8dc;
+
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --radius-chip: 18px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--c-bg);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-size: 16px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* Страница */
+.pg {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-size: 16px;
+}
+
+/* Хедер: логотип слева, меню справа */
+.hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 48px;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-card);
+}
+
+.lg {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--c-green);
+  text-decoration: none;
+}
+
+.lg b {
+  color: var(--c-red);
+}
+
+.nv {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nv a {
+  color: var(--c-muted);
+  text-decoration: none;
+  font-size: 15px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.nv a:hover {
+  color: var(--c-green);
+}
+
+.nv a.on {
+  color: var(--c-green);
+  font-weight: 700;
+}
+
+/* Основная область */
+.mn {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 48px;
+  flex: 1;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  font-family: Georgia, serif;
+}
+
+.sub {
+  margin: 0 0 28px;
+  color: var(--c-muted);
+}
+
+/* Карточка */
+.cd {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-card);
+  padding: 24px;
+}
+
+/* Поля формы */
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-input);
+  font-size: 16px;
+  background: var(--c-card);
+  margin-bottom: 16px;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--c-green);
+  outline-offset: 1px;
+}
+
+/* Кнопки */
+.bt {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: var(--c-green);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bt:hover {
+  background: #285d44;
+}
+
+.bt:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.b2 {
+  background: var(--c-card);
+  color: var(--c-green);
+  border: 1.5px solid var(--c-green);
+}
+
+.b2:hover {
+  background: var(--c-green-soft);
+}
+
+/* Подсказка / ошибка под полем */
+.hn {
+  font-size: 13px;
+  color: var(--c-muted);
+  margin: -10px 0 16px;
+}
+
+.hn.err {
+  color: var(--c-red);
+}
+
+/* Табы Вход / Регистрация */
+.tb {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tb button {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid var(--c-border);
+  color: var(--c-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.tb button.on {
+  border-color: var(--c-green);
+  color: var(--c-green);
+  font-weight: 700;
+}
+
+/* Сетки */
+.g {
+  display: grid;
+  gap: 20px;
+}
+
+.g3 {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.g2 {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+/* Строка списка */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--c-row-border);
+}
+
+.row label {
+  margin: 0;
+  font-weight: 400;
+  flex: 1;
+}
+
+/* Плашка (чип) */
+.ch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  margin: 0 8px 8px 0;
+  border-radius: var(--radius-chip);
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font-size: 14px;
+}
+
+.ch.r {
+  background: #f8e1da;
+  color: #8a2d14;
+}
+
+/* Пользователь в хедере */
+.nv-user {
+  font-size: 14px;
+  color: var(--c-muted);
+}
+
+.nav-exit {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* Текстовая кнопка-ссылка */
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--c-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.link-btn:hover {
+  color: var(--c-green);
+}
+
