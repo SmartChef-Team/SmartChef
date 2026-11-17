@@ -1,28 +1,28 @@
 package dto
 
 type ListCategoryRequest struct {
-	Search string `query:"search"`
+	Search string `form:"search"`
 }
+
 type CategoryResponse struct {
-	Id   int    `json:"id" binding:"required"`
-	Name string `json:"name" binding:"required"`
+	Id   int64  `json:"id"`
+	Name string `json:"name"`
 }
+
 type ListIngredientRequest struct {
-	Search     string `query:"search"`
-	CategoryId int    `query:"category_id"`
-	Limit      int    `query:"limit"`
-	Offset     int    `query:"offset"`
+	Search     string `form:"search"`
+	CategoryId int64  `form:"category_id" binding:"gte=0"`
+	Limit      int    `form:"limit,default=20" binding:"gte=1,lte=100"`
+	Offset     int    `form:"offset" binding:"gte=0"`
 }
 
 type IngredientResponse struct {
-	Id              int     `json:"id" binding:"required"`
-	Name            string  `json:"name" binding:"required"`
-	CategoryId      int     `json:"category_id" binding:"required"`
-	BaseUnit        string  `json:"base_unit" binding:"required"`
-	CaloriesPer100g float64 `json:"calories_per_100g" binding:"required"`
-	ProteinPer100g  float64 `json:"protein_per_100g" binding:"required"`
-	FatPer100g      float64 `json:"fat_per_100g" binding:"required"`
-	CarbsPer100g    float64 `json:"carbs_per_100g" binding:"required"`
+	Id              int64   `json:"id"`
+	Name            string  `json:"name"`
+	CategoryId      int64   `json:"category_id"`
+	BaseUnit        string  `json:"base_unit"`
+	CaloriesPer100g float64 `json:"calories_per_100g"`
+	ProteinPer100g  float64 `json:"protein_per_100g"`
+	FatPer100g      float64 `json:"fat_per_100g"`
+	CarbsPer100g    float64 `json:"carbs_per_100g"`
 }
-
-//возможно стоит уменьшить блок с IngredientResponse и добавить получение одного ингридиента
