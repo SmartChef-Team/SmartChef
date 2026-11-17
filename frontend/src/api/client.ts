@@ -33,20 +33,22 @@ export function getAccessToken(): string | null {
   return accessToken
 }
 
-/** Один refresh за раз: параллельные 401 ждут один и тот же запрос. */
-let refreshPromise: Promise<boolean> | null = null
+/** Один refresh за раз: параллельные вызовы ждут один и тот же запрос
+ * (StrictMode дёргает restore дважды — без дедупликации двойной refresh
+ * ломает ротацию токена на бэкенде). */
+let refreshPromise: Promise<TokenResponse | null> | null = null
 
-async function tryRefresh(): Promise<boolean> {
+function refreshOnce(): Promise<TokenResponse | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
         const res = await fetch(`${BASE}/auth/refresh`, { method: 'POST' })
-        if (!res.ok) return false
+        if (!res.ok) return null
         const tokens: TokenResponse = await res.json()
         accessToken = tokens.access_token
-        return true
+        return tokens
       } catch {
-        return false
+        return null
       } finally {
         refreshPromise = null
       }
@@ -57,15 +59,7 @@ async function tryRefresh(): Promise<boolean> {
 
 /** refresh вызывается вручную (восстановление сессии после F5). */
 export async function refreshSession(): Promise<TokenResponse | null> {
-  try {
-    const res = await fetch(`${BASE}/auth/refresh`, { method: 'POST' })
-    if (!res.ok) return null
-    const tokens: TokenResponse = await res.json()
-    accessToken = tokens.access_token
-    return tokens
-  } catch {
-    return null
-  }
+  return refreshOnce()
 }
 
 /** Ссылки, на которых 401 не должен запускать авторефреш. */
@@ -92,8 +86,8 @@ export async function apiFetch<T>(
     allowRetry &&
     !NO_REFRESH.some((p) => path.startsWith(p))
   ) {
-    const ok = await tryRefresh()
-    if (ok) return apiFetch<T>(path, init, false)
+    const tokens = await refreshOnce()
+    if (tokens) return apiFetch<T>(path, init, false)
   }
 
   if (!res.ok) {

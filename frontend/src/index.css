@@ -286,6 +286,11 @@ button:focus-visible {
   font-size: 14px;
 }
 
+.ch.r {
+  background: #f8e1da;
+  color: #8a2d14;
+}
+
 /* Пользователь в хедере */
 .nv-user {
   font-size: 14px;

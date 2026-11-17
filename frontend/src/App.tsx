@@ -12,6 +12,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PreferencesPage } from './pages/PreferencesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { useAuth } from './store/auth'
 
@@ -33,7 +34,7 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route
               path="/preferences"
-              element={<ComingSoonPage title="Предпочтения" />}
+              element={<PreferencesPage />}
             />
             <Route
               path="/kitchen"
