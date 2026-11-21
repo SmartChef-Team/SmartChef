@@ -1,3 +1,9 @@
+# frontend (legacy)
+
+> ⚠️ Основной фронтенд проекта теперь `../frontend-v2/` (порт 5174,
+> новый дизайн-макет). Этот каталог не развиваем — он оставлен как
+> рабочая копия старого дизайна и источник для переноса страниц.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
