@@ -63,13 +63,13 @@ export function LoginPage() {
         <Link to="/" className="lg">
           Smart<b>Chef</b>
         </Link>
-        <div style={{ maxWidth: 980, margin: '64px auto 0', textAlign: 'center' }}>
+        <div style={{ maxWidth: 980, margin: '16px auto 0', textAlign: 'center' }}>
           <h1>Ужин не сорвётся из-за пустого холодильника</h1>
           <p
             className="sub"
             style={{
-              marginTop: 20,
-              fontSize: 20,
+              marginTop: 12,
+              fontSize: 17,
               maxWidth: 640,
               marginLeft: 'auto',
               marginRight: 'auto',
@@ -81,7 +81,7 @@ export function LoginPage() {
         </div>
       </section>
 
-      <section style={{ position: 'relative', zIndex: 2, maxWidth: 480, margin: '-96px auto 0', padding: '0 20px' }}>
+      <section style={{ position: 'relative', zIndex: 2, maxWidth: 480, margin: '-56px auto 0', padding: '0 20px' }}>
         <div className="auth-card">
           {mode !== 'verify' && (
             <div className="tb">
@@ -133,12 +133,12 @@ export function LoginPage() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1000, margin: '0 auto', padding: '56px 48px 72px', width: '100%' }}>
+      <section style={{ maxWidth: 1000, margin: '0 auto', padding: '16px 48px 20px', width: '100%' }}>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
-            gap: 28,
+            gap: 16,
           }}
         >
           {FEATURES.map((f) => (

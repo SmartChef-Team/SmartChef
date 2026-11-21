@@ -46,10 +46,10 @@ export function FridgePage() {
       {items === null && <p className="hn" style={{ marginTop: 20 }}>Загружаем…</p>}
 
       {items !== null && (
-        <div className="cd" style={{ marginTop: 28, maxWidth: 720 }}>
+        <div className="cd" style={{ marginTop: 16, maxWidth: 720 }}>
           {[...groups.entries()].map(([group, list]) => (
-            <section key={group} style={{ marginBottom: 20 }}>
-              <h3 style={{ marginBottom: 4 }}>{group}</h3>
+            <section key={group} style={{ marginBottom: 8 }}>
+              <h3 style={{ marginBottom: 2 }}>{group}</h3>
               {list.map((item) => {
                 const d = daysLeft(item.expires)
                 const tone = d < 0 ? 'r' : d <= 2 ? 'r' : ''
@@ -67,7 +67,7 @@ export function FridgePage() {
               })}
             </section>
           ))}
-          <button type="button" className="bt b2" disabled title="Появится после интеграции с API">
+          <button type="button" className="bt b2" style={{ marginTop: 8 }} disabled title="Появится после интеграции с API">
             + Добавить продукт
           </button>
         </div>

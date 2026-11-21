@@ -38,7 +38,7 @@ export function CatalogPage() {
 
       {items === null && <p className="hn" style={{ marginTop: 20 }}>Загружаем…</p>}
       {items !== null && (
-        <div className="g g3">
+        <div className="g g4">
           {items.map((p) => (
             <div key={p.id} className="cd">
               <div className="rc-emoji" aria-hidden="true">{p.emoji}</div>
@@ -58,7 +58,7 @@ export function CatalogPage() {
               <button
                 type="button"
                 className={added.has(p.id) ? 'bt b2' : 'bt'}
-                style={{ marginTop: 14, width: '100%' }}
+                style={{ marginTop: 10, width: '100%' }}
                 onClick={() => toggle(p.id)}
               >
                 {added.has(p.id) ? '✓ В корзине' : 'В корзину'}

@@ -40,7 +40,7 @@ export function CartPage() {
       {items === null && <p className="hn" style={{ marginTop: 20 }}>Загружаем…</p>}
 
       {items !== null && (
-        <div className="cd" style={{ marginTop: 28, maxWidth: 720 }}>
+        <div className="cd" style={{ marginTop: 16, maxWidth: 720 }}>
           {items.map((it) => (
             <div key={it.id} className="row">
               <span aria-hidden="true" style={{ fontSize: 26 }}>{it.emoji}</span>
