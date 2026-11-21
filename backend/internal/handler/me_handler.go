@@ -63,6 +63,7 @@ func (h *MeHandler) Me(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.MeResponse{
 		ID:            user.ID,
 		Email:         user.Email,
+		Name:          user.Name,
 		EmailVerified: user.EmailVerifiedAt != nil,
 	})
 }

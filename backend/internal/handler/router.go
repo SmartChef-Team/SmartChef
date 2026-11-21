@@ -54,6 +54,11 @@ func SetupRouter(
 			ownerOnly,
 			userHandler.GetProfile,
 		)
+		users.PATCH(
+			"/:id",
+			ownerOnly,
+			userHandler.UpdateProfile,
+		)
 
 		users.GET(
 			"/:id/restrictions",

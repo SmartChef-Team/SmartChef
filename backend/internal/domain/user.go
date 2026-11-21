@@ -5,6 +5,7 @@ import "time"
 type User struct {
 	ID              int64      `db:"id" json:"id"`
 	Email           string     `db:"email" json:"email"`
+	Name            string     `db:"name" json:"name"`
 	PasswordHash    string     `db:"password_hash" json:"-"`
 	FamilySize      *int       `db:"family_size" json:"family_size"`
 	EmailVerifiedAt *time.Time `db:"email_verified_at" json:"email_verified_at"`

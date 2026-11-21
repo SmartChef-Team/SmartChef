@@ -29,6 +29,7 @@ func (r *UserRepository) GetByID(
         SELECT
             id,
             email,
+            name,
             password_hash,
             family_size,
             COALESCE(address, '') AS address,
@@ -106,6 +107,7 @@ func (r *UserRepository) GetMe(
         SELECT
             id,
             email,
+            name,
             email_verified_at
         FROM users
         WHERE id = $1
@@ -131,5 +133,37 @@ func (r *UserRepository) GetMe(
 		)
 	}
 
+	return &user, nil
+}
+
+// UpdateProfile изменяет только переданные поля пользователя.
+// nil означает «оставить текущее значение», а пустая строка позволяет очистить имя/адрес.
+func (r *UserRepository) UpdateProfile(
+	ctx context.Context,
+	userID int64,
+	name *string,
+	familySize *int,
+	address *string,
+) (*domain.User, error) {
+	const query = `
+        UPDATE users
+        SET name = COALESCE($2::VARCHAR, name),
+            family_size = COALESCE($3::INTEGER, family_size),
+            address = COALESCE($4::VARCHAR, address)
+        WHERE id = $1
+        RETURNING
+            id, email, name, password_hash, family_size,
+            COALESCE(address, '') AS address,
+            email_verified_at, created_at
+    `
+
+	var user domain.User
+	err := r.db.GetContext(ctx, &user, query, userID, name, familySize, address)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("update user profile: %w", err)
+	}
 	return &user, nil
 }
