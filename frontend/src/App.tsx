@@ -2,7 +2,7 @@
  * Роутинг приложения.
  *
  * /login — публичный, всё остальное за ProtectedRoute.
- * Будущие разделы (Предпочтения, Кухня, ...) — заглушки.
+ * /preferences и /kitchen — рабочие страницы внутри защищённого layout.
  */
 
 import { useEffect } from 'react'
@@ -15,6 +15,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { useAuth } from './store/auth'
+import { KitchenSettingsPage } from './pages/KitchenSettingsPage'
 
 export default function App() {
   const restore = useAuth((s) => s.restore)
@@ -32,14 +33,8 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="/profile" replace />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route
-              path="/preferences"
-              element={<PreferencesPage />}
-            />
-            <Route
-              path="/kitchen"
-              element={<ComingSoonPage title="Настройки кухни" />}
-            />
+            <Route path="/preferences" element={<PreferencesPage />} />
+            <Route path="/kitchen" element={<KitchenSettingsPage />} />
             <Route
               path="/recipes"
               element={<ComingSoonPage title="Рецепты" />}
