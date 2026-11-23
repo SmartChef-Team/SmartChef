@@ -9,6 +9,7 @@ interface PasswordFieldProps {
   value: string
   onChange: (value: string) => void
   error?: string
+  placeholder?: string
   disabled?: boolean
 }
 
@@ -17,6 +18,7 @@ export function PasswordField({
   value,
   onChange,
   error,
+  placeholder,
   disabled = false,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
@@ -29,6 +31,7 @@ export function PasswordField({
         id={id}
         type={visible ? 'text' : 'password'}
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         autoComplete="current-password"
@@ -38,7 +41,7 @@ export function PasswordField({
         <button
           type="button"
           className="bt b2"
-          style={{ minHeight: 40, padding: '0 14px', fontSize: 14 }}
+          style={{ minHeight: 40, padding: '0 14px', fontSize: 14, borderRadius: 20 }}
           onClick={() => setVisible((v) => !v)}
         >
           {visible ? 'Скрыть пароль' : 'Показать пароль'}

@@ -14,6 +14,7 @@ import { FamilySizeField } from '../components/profile/FamilySizeField'
 
 export function ProfilePage() {
   const me = useAuth((s) => s.me)
+  const [name, setName] = useState('')
   const [familySize, setFamilySize] = useState<number>(1)
   const [address, setAddress] = useState('')
   const [initial, setInitial] = useState<{ familySize: number; address: string } | null>(null)
@@ -86,9 +87,21 @@ export function ProfilePage() {
       <h1>Профиль</h1>
       <p className="sub">Эти данные нужны, чтобы рассчитать порции и доставку.</p>
 
-      <div className="cd" style={{ maxWidth: 560 }}>
+      <div className="cd" style={{ maxWidth: 560, marginTop: 28 }}>
         <label htmlFor="name">Имя пользователя</label>
-        <input id="name" type="text" placeholder="Появится после обновления API" disabled />
+        <input
+          id="name"
+          type="text"
+          placeholder="Как к вам обращаться"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+            setSaveState('idle')
+          }}
+        />
+        <div className="hn" style={{ marginTop: -10 }}>
+          Имя пока сохраняется только локально — поле name ждём от API
+        </div>
 
         {!initial ? (
           <p className="hn">Загружаем…</p>
