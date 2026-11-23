@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    port: 5174,
     proxy: {
       // Бэкенд не отдает CORS-заголовки, поэтому все запросы /api
       // идут через dev-сервер Vite на Go API

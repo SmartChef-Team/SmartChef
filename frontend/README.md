@@ -1,38 +1,98 @@
-# frontend (legacy)
+# SmartChef — фронтенд
 
-> ⚠️ Основной фронтенд проекта теперь `../frontend-v2/` (порт 5174,
-> новый дизайн-макет). Этот каталог не развиваем — он оставлен как
-> рабочая копия старого дизайна и источник для переноса страниц.
+Фронтенд SmartChef по дизайн-макету (шрифты Onest/Unbounded,
+кремовый фон, зелёные pill-кнопки). Единственный фронтенд проекта —
+прежняя копия `frontend-v2` переименована в `frontend`, старый вариант
+удалён (доступен в истории git).
 
-# React + TypeScript + Vite
+## Запуск
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+```bash
+npm install
+npm run dev      # http://localhost:5174, /api -> localhost:8080 (прокси Vite)
+npm run build    # tsc + vite build
+npm run lint     # oxlint
+```
 
-Currently, two official plugins are available:
+## Клиентская архитектура
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+src/
+├── api/            HTTP-слой: client.ts (fetch + авто-refresh токена),
+│                   auth.ts, users.ts — по модулю на группу эндпоинтов
+├── store/          глобальное состояние: auth.ts (zustand) — статус
+│                   сессии и текущий пользователь
+├── types/          типы под контракт Go API (api.ts)
+├── mocks/          mock-данные разделов без бэкенда + флаг USE_MOCKS
+├── components/
+│   ├── layout/         AppLayout (хедер + контент), Header (навигация)
+│   ├── auth/           LoginForm, RegisterForm, VerifyCodeCard, ...
+│   ├── profile/        FamilySizeField
+│   ├── preferences/    RestrictionCard
+│   ├── ProtectedRoute  guard: анонима -> /login
+│   ├── AnonymousRoute  guard: вошедшего с /login -> /profile
+│   └── MockNotice      плашка «Демо-данные» на страницах-заглушках
+├── pages/          один файл на страницу (см. таблицу роутов ниже)
+├── App.tsx         вся маршрутная таблица
+├── main.tsx        входная точка
+└── index.css       дизайн-токены + базовые классы (pg, hd, cd, bt, ch...)
+```
 
-## React Compiler
+### Скелет страниц и роут-компоненты
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Две зоны роутинга (`App.tsx`):
 
-## Expanding the Oxlint configuration
+1. **Публичная** — только авторизация. `/login` рендерится
+   вне `AppLayout`, **без хедера**: это отдельная страница-лендинг с
+   герой-секцией, табами Вход/Регистрация и вводом кода из письма.
+   `AnonymousRoute` возвращает вошедшего пользователя обратно в приложение.
+2. **Защищённая** — всё под `ProtectedRoute` + `AppLayout` (хедер с
+   навигацией): профиль, предпочтения, кухня, рецепты, холодильник,
+   каталог, корзина.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+| Путь           | Компонент       | Зона     | Данные            |
+| -------------- | --------------- | -------- | ----------------- |
+| `/login`       | LoginPage       | public   | API `/auth/*`     |
+| `/profile`     | ProfilePage     | private  | API `/users/:id`  |
+| `/preferences` | PreferencesPage | private  | API restrictions  |
+| `/kitchen`     | KitchenPage     | private  | mock              |
+| `/recipes`     | RecipesPage     | private  | mock              |
+| `/fridge`      | FridgePage      | private  | mock              |
+| `/catalog`     | CatalogPage     | private  | mock              |
+| `/cart`        | CartPage        | private  | mock              |
+| `*`            | NotFoundPage    | public   | —                 |
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+404 — отдельная страница без хедера: код, пояснение, ссылка «На главную».
+
+### Заглушки с mock-данными
+
+Разделы, у которых ещё нет эндпоинтов, рендерят полный UI из
+`src/mocks` и помечены жёлтой плашкой «Демо-данные». Условие
+переключения — константа `USE_MOCKS` и асинхронные загрузчики:
+
+```ts
+// src/mocks/index.ts
+export const USE_MOCKS = true
+
+export function loadRecipes(): Promise<Recipe[]> {
+  if (USE_MOCKS) return delay(recipes)
+  // здесь появится GET /api/v1/recipes
+  return Promise.resolve([])
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Страницы написаны под реальный UX (загрузка → данные), поэтому замена
+мока на API — это правка одного загрузчика, страница не меняется.
+
+## Авторизация
+
+Вход/регистрация/код подтверждения — на `/login` (табы внутри карточки).
+access-токен — только в памяти (XSS), сессия после F5 восстанавливается
+refresh-cookie (`POST /api/v1/auth/refresh`). Подробности: `src/api/client.ts`.
+
+## Что ждёт бэкенд
+
+- `name` у User и `PATCH /users/:id` — сохранение профиля
+- DELETE ограничений — удаление чипов в «Предпочтениях»
+- тип `favorite` — группа «Любимые» вместо «Диеты»
+- эндпоинты recipes / inventory / catalog / cart — снятие `USE_MOCKS`

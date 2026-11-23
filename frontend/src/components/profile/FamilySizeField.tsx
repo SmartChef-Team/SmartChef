@@ -31,22 +31,22 @@ export function FamilySizeField({
   return (
     <>
       <label>Размер семьи</label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
         <button
           type="button"
           className="bt b2"
-          style={{ width: 48, padding: 0 }}
+          style={{ width: 48, padding: 0, fontSize: 22 }}
           aria-label="Меньше"
           disabled={disabled || value <= min}
           onClick={onDecrement}
         >
           −
         </button>
-        <b style={{ fontSize: 24, minWidth: 28, textAlign: 'center' }}>{value}</b>
+        <b style={{ font: '700 28px Unbounded, Onest, sans-serif', minWidth: 40, textAlign: 'center' }}>{value}</b>
         <button
           type="button"
           className="bt b2"
-          style={{ width: 48, padding: 0 }}
+          style={{ width: 48, padding: 0, fontSize: 22 }}
           aria-label="Больше"
           disabled={disabled || value >= max}
           onClick={onIncrement}

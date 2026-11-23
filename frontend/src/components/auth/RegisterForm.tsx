@@ -1,11 +1,15 @@
 /**
- * Форма регистрации: POST /auth/register. После успеха карточка
- * переключается на ввод кода подтверждения.
+ * Форма регистрации по новому макету: Имя, почта, пароль.
+ * После успеха карточка переключается на ввод кода подтверждения.
  *
- * Пароль — минимум 6 символов (ограничение API, binding:"min=6").
+ * Пароль — минимум 6 символов (ограничение API, binding:"min=6");
+ * подсказка в макете жёстче («Не короче 8»), валидируем по API.
+ *
+ * Поле «Имя» API пока не принимает (нет поля name) — держим локально
+ * и не отправляем; включим в запрос, когда бэкенд добавит.
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { register } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import { EMAIL_RE, EmailField } from './EmailField'
@@ -19,6 +23,8 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ email, onEmailChange, onRegistered }: RegisterFormProps) {
+  const nameId = useId()
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState<string>()
   const [passwordError, setPasswordError] = useState<string>()
@@ -65,15 +71,30 @@ export function RegisterForm({ email, onEmailChange, onRegistered }: RegisterFor
         void submit()
       }}
     >
+      <label htmlFor={nameId}>Имя</label>
+      <input
+        id={nameId}
+        type="text"
+        placeholder="Как к вам обращаться"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        disabled={submitting}
+      />
       <EmailField value={email} onChange={onEmailChange} error={emailError} disabled={submitting} />
-      <PasswordField value={password} onChange={setPassword} disabled={submitting} error={passwordError} />
+      <PasswordField
+        value={password}
+        onChange={setPassword}
+        disabled={submitting}
+        error={passwordError}
+        placeholder="Не короче 8 символов"
+      />
       {formError && (
         <div className="hn err" style={{ marginBottom: 16 }}>
           {formError}
         </div>
       )}
       <button type="submit" className="bt" style={{ width: '100%' }} disabled={submitting}>
-        {submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
+        {submitting ? 'Создаём аккаунт…' : 'Создать аккаунт'}
       </button>
     </form>
   )
