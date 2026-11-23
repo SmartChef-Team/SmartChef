@@ -54,6 +54,7 @@ func TestMeReturnsCurrentUser(t *testing.T) {
 		user: &domain.User{
 			ID:              42,
 			Email:           "test@example.com",
+			Name:            "Александр",
 			PasswordHash:    "secret-hash",
 			EmailVerifiedAt: &now,
 		},
@@ -94,6 +95,9 @@ func TestMeReturnsCurrentUser(t *testing.T) {
 		t.Fatal("email missing from response")
 	}
 
+	if !strings.Contains(body, `"name":"Александр"`) {
+		t.Fatal("name missing from response")
+	}
 	if !strings.Contains(body, `"email_verified":true`) {
 		t.Fatal("verification status missing")
 	}

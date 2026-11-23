@@ -40,5 +40,6 @@ type LoginResponse struct {
 type MeResponse struct {
 	ID            int64  `json:"id"`
 	Email         string `json:"email"`
+	Name          string `json:"name"`
 	EmailVerified bool   `json:"email_verified"`
 }

@@ -14,62 +14,117 @@ func SetupRouter(
 	loginHandler *LoginHandler,
 	meHandler *MeHandler,
 	requireAuth gin.HandlerFunc,
+	categoryHandler *CategoryHandler,
+	ingredientHandler *IngredientHandler,
+	inventoryHandler *InventoryHandler,
+	mealPlanHandler *MealPlanHandler,
 ) *gin.Engine {
 	r := gin.Default()
 
 	api := r.Group("/api/v1")
+
+	auth := api.Group("/auth")
 	{
-		auth := api.Group("/auth")
-		{
-			auth.POST("/register", authHandler.Register)
-			auth.POST("/verify-email", verificationHandler.VerifyEmail)
-			auth.POST("/resend-verification", resendHandler.Resend)
+		auth.POST("/register", authHandler.Register)
 
-			auth.POST("/login", loginHandler.Login)
-			auth.POST("/refresh", loginHandler.Refresh)
-			auth.POST("/logout", loginHandler.Logout)
+		auth.POST(
+			"/verify-email",
+			verificationHandler.VerifyEmail,
+		)
 
-			auth.GET("/me", requireAuth, meHandler.Me)
-		}
+		auth.POST(
+			"/resend-verification",
+			resendHandler.Resend,
+		)
 
-		users := api.Group("/users")
-		users.Use(requireAuth)
+		auth.POST("/login", loginHandler.Login)
+		auth.POST("/refresh", loginHandler.Refresh)
+		auth.POST("/logout", loginHandler.Logout)
 
-		{
-			ownerOnly := middleware.RequireSameUserID("id")
+		auth.GET("/me", requireAuth, meHandler.Me)
+	}
 
-			users.GET("/:id", ownerOnly, userHandler.GetProfile)
+	users := api.Group("/users")
+	users.Use(requireAuth)
+	{
+		ownerOnly := middleware.RequireSameUserID("id")
 
-			users.GET(
-				"/:id/restrictions",
-				ownerOnly,
-				userHandler.GetRestrictions,
-			)
+		users.GET(
+			"/:id",
+			ownerOnly,
+			userHandler.GetProfile,
+		)
+		users.PATCH(
+			"/:id",
+			ownerOnly,
+			userHandler.UpdateProfile,
+		)
 
-			users.POST(
-				"/:id/restrictions",
-				ownerOnly,
-				userHandler.AddRestriction,
-			)
-		}
+		users.GET(
+			"/:id/restrictions",
+			ownerOnly,
+			userHandler.GetRestrictions,
+		)
 
-		categoryHandler := NewCategoryHandler()
-		categories := api.Group("/categories")
-		{
-			categories.GET("", categoryHandler.ListCategory)
-		}
+		users.POST(
+			"/:id/restrictions",
+			ownerOnly,
+			userHandler.AddRestriction,
+		)
+	}
 
-		ingredientHandler := NewIngredientHandler()
-		ingredients := api.Group("/ingredients")
-		{
-			ingredients.GET("", ingredientHandler.ListIngredients)
-		}
-		mealPlanHandler := NewMealPlanHandler()
-		mealPlans := api.Group("/meal-plans")
-		{
-			mealPlans.GET("", mealPlanHandler.GetMealPlans)
-			mealPlans.POST("", mealPlanHandler.CreateMealPlan)
-		}
+	categories := api.Group("/categories")
+	{
+		categories.GET(
+			"",
+			categoryHandler.ListCategory,
+		)
+	}
+
+	ingredients := api.Group("/ingredients")
+	{
+		ingredients.GET(
+			"",
+			ingredientHandler.ListIngredients,
+		)
+	}
+
+	mealPlans := api.Group("/meal-plans")
+	mealPlans.Use(requireAuth)
+	{
+		mealPlans.GET(
+			"",
+			mealPlanHandler.GetMealPlans,
+		)
+
+		mealPlans.POST(
+			"",
+			mealPlanHandler.CreateMealPlan,
+		)
+	}
+
+	inventory := api.Group("/inventory")
+	inventory.Use(requireAuth)
+	{
+		inventory.GET(
+			"",
+			inventoryHandler.GetUserInventory,
+		)
+
+		inventory.POST(
+			"",
+			inventoryHandler.AddItem,
+		)
+
+		inventory.PATCH(
+			"/:id",
+			inventoryHandler.UpdateItem,
+		)
+
+		inventory.DELETE(
+			"/:id",
+			inventoryHandler.DeleteItem,
+		)
 	}
 
 	return r

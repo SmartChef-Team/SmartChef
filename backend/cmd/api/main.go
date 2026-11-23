@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"log"
 	"os"
 
@@ -15,22 +17,37 @@ import (
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Println("Файл .env не найден")
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	if err := godotenv.Load(".env"); err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("load .env: %w", err)
+		}
+
+		if err := godotenv.Load("../.env"); err != nil &&
+			!errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("load ../.env: %w", err)
+		}
 	}
 
 	db, err := database.NewPostgresDB()
 	if err != nil {
-		log.Fatalf("Критическая ошибка: %v", err)
+		return fmt.Errorf("connect PostgreSQL: %w", err)
 	}
 	defer db.Close()
+
+	log.Println("Успешное подключение к PostgreSQL")
 
 	codeHasher, err := service.NewEmailCodeHasher(
 		os.Getenv("EMAIL_CODE_HMAC_KEY"),
 	)
 	if err != nil {
-		log.Fatalf(
-			"Неверная конфигурация подтверждения email: %v",
+		return fmt.Errorf(
+			"configure email verification: %w",
 			err,
 		)
 	}
@@ -40,8 +57,8 @@ func main() {
 		os.Getenv("EMAIL_FROM"),
 	)
 	if err != nil {
-		log.Fatalf(
-			"Неверная конфигурация отправки email: %v",
+		return fmt.Errorf(
+			"configure email sender: %w",
 			err,
 		)
 	}
@@ -50,14 +67,19 @@ func main() {
 		os.Getenv("JWT_SECRET"),
 	)
 	if err != nil {
-		log.Fatalf("Ошибка конфигурации JWT: %v", err)
+		return fmt.Errorf("configure JWT: %w", err)
 	}
 
 	userRepo := repository.NewUserRepository(db)
-	userHandler := handler.NewUserHandler(userRepo)
-	meHandler := handler.NewMeHandler(userRepo)
-
 	registrationRepo := repository.NewRegistrationRepository(db)
+	sessionRepo := repository.NewSessionRepository(db)
+
+	categoryRepo := repository.NewCategoryRepository(db)
+	ingredientRepo := repository.NewIngredientRepository(db)
+
+	inventoryRepo := repository.NewInventoryRepository(db)
+
+	mealPlanRepo := repository.NewMealPlanRepository(db)
 
 	authService := service.NewAuthService(
 		registrationRepo,
@@ -66,17 +88,13 @@ func main() {
 		emailSender,
 	)
 
-	authHandler := handler.NewAuthHandler(authService)
-
 	loginService, err := service.NewLoginService(
 		userRepo,
 		service.Argon2idHasher{},
 	)
 	if err != nil {
-		log.Fatalf("Ошибка инициализации входа: %v", err)
+		return fmt.Errorf("configure login: %w", err)
 	}
-
-	sessionRepo := repository.NewSessionRepository(db)
 
 	sessionService := service.NewSessionService(
 		loginService,
@@ -92,21 +110,46 @@ func main() {
 	cookieSecure := os.Getenv("AUTH_COOKIE_SECURE") != "false"
 
 	if os.Getenv("APP_ENV") == "production" && !cookieSecure {
-		log.Fatal("Secure cookies are required in production")
+		return errors.New(
+			"Secure cookies are required in production",
+		)
 	}
+
+	userHandler := handler.NewUserHandler(userRepo)
+	meHandler := handler.NewMeHandler(userRepo)
+
+	authHandler := handler.NewAuthHandler(authService)
+
+	verificationHandler := handler.NewEmailVerificationHandler(
+		authService,
+	)
+
+	resendHandler := handler.NewResendVerificationHandler(
+		authService,
+	)
 
 	loginHandler := handler.NewLoginHandler(
 		sessionService,
 		cookieSecure,
 	)
 
-	verificationHandler := handler.NewEmailVerificationHandler(
-		authService,
+	categoryHandler := handler.NewCategoryHandler(
+		categoryRepo,
 	)
 
-	resendHandler := handler.NewResendVerificationHandler(authService)
+	ingredientHandler := handler.NewIngredientHandler(
+		ingredientRepo,
+	)
 
-	r := handler.SetupRouter(
+	inventoryHandler := handler.NewInventoryHandler(
+		inventoryRepo,
+	)
+
+	mealPlanHandler := handler.NewMealPlanHandler(
+		mealPlanRepo,
+	)
+
+	router := handler.SetupRouter(
 		userHandler,
 		authHandler,
 		verificationHandler,
@@ -114,8 +157,17 @@ func main() {
 		loginHandler,
 		meHandler,
 		authGuard,
+		categoryHandler,
+		ingredientHandler,
+		inventoryHandler,
+		mealPlanHandler,
 	)
-	if err := r.Run(":8080"); err != nil {
-		log.Fatalf("Ошибка запуска HTTP-сервера: %v", err)
+
+	log.Println("SmartChef API запускается на порту 8080")
+
+	if err := router.Run(":8080"); err != nil {
+		return fmt.Errorf("run API server: %w", err)
 	}
+
+	return nil
 }
