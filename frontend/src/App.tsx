@@ -27,6 +27,7 @@ import { PreferencesPage } from './pages/PreferencesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RecipesPage } from './pages/RecipesPage'
 import { useAuth } from './store/auth'
+import { KitchenSettingsPage } from './pages/KitchenSettingsPage'
 
 export default function App() {
   const restore = useAuth((s) => s.restore)

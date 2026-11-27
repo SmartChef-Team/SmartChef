@@ -537,6 +537,42 @@ button.ch.on {
   letter-spacing: -0.02em;
 }
 
+@media (max-width: 760px) {
+  .hd {
+    align-items: flex-start;
+    padding: 16px 20px;
+  }
+
+  .nv {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .nv a {
+    flex: none;
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .nv-user {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .mn {
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mn {
+    padding: 24px 14px;
+  }
+}
+
 .nf-wrap {
   flex: 1;
   display: flex;
