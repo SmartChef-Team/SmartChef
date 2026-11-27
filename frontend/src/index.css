@@ -1,25 +1,30 @@
 /*
  * Дизайн-токены и базовые стили SmartChef.
- * Классы повторяют дизайн-макет: pg, hd, lg, nv, mn, cd, bt, b2, tb, hn...
+ * По макету «SmartChef — макет сайта»: шрифты Onest/Unbounded,
+ * кремовый фон, сочный зелёный, pill-кнопки.
+ * Классы: pg, hd, lg, nv, mn, cd, bt, b2, tb, hn, fl, hero, stk, ic...
  */
 
 :root {
-  /* Палитра из дизайн-макета */
-  --c-green: #2f6b4f;      /* основной акцент, кнопки, активные ссылки */
-  --c-green-dark: #1f4d38; /* тёмно-зелёный текст на плашках */
-  --c-red: #c8431f;        /* акцент логотипа и ошибки */
-  --c-text: #1f2a24;       /* основной текст */
-  --c-muted: #4a5750;      /* вторичный текст */
-  --c-bg: #fbf8f3;         /* фон страницы */
-  --c-card: #ffffff;       /* фон карточек */
-  --c-border: #e6dfd2;     /* границы карточек и хедера */
-  --c-input-border: #b9b09f;
-  --c-green-soft: #e4efe8; /* светло-зелёные плашки */
-  --c-row-border: #eee8dc;
+  /* Палитра из нового макета */
+  --c-bg: #fff8ea;          /* кремовый фон страницы */
+  --c-text: #15251c;        /* основной текст */
+  --c-muted: #55655b;       /* вторичный текст */
+  --c-green: #14804a;       /* основной зелёный */
+  --c-green-hover: #0c6a3b;
+  --c-green-dark: #0c4a2c;  /* фокус, тёмный акцент */
+  --c-green-soft: #d8f3e1;  /* светло-зелёные плашки */
+  --c-red: #d93a1b;         /* акцент логотипа */
+  --c-yellow: #ffd84a;      /* акцент на тёмном фоне */
+  --c-card: #ffffff;
+  --c-border: #eadfc6;      /* границы карточек и хедера */
+  --c-input-border: #b9ae95;
+  --c-shadow: 0 24px 60px -20px rgba(12, 74, 44, 0.5);
 
-  --radius-card: 16px;
-  --radius-input: 10px;
-  --radius-chip: 18px;
+  --radius-card: 20px;
+  --radius-card-auth: 28px;
+  --radius-input: 12px;
+  --radius-pill: 24px;
 }
 
 * {
@@ -35,8 +40,9 @@ html {
 body {
   background: var(--c-bg);
   color: var(--c-text);
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: Onest, system-ui, 'Segoe UI', sans-serif;
   font-size: 16px;
+  line-height: 1.45;
   min-height: 100vh;
 }
 
@@ -59,6 +65,23 @@ a {
   color: inherit;
 }
 
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: 700 28px/1.15 Unbounded, Onest, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
 /* Страница */
 .pg {
   width: 100%;
@@ -70,72 +93,70 @@ a {
   font-size: 16px;
 }
 
-/* Хедер: логотип слева, меню справа */
+/* Хедер внутренних страниц */
 .hd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
   flex-wrap: wrap;
-  padding: 20px 48px;
-  border-bottom: 1px solid var(--c-border);
+  padding: 8px 48px;
   background: var(--c-card);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .lg {
-  font-size: 24px;
-  font-weight: 700;
+  font: 700 22px Unbounded, Onest, sans-serif;
   color: var(--c-green);
   text-decoration: none;
 }
 
 .lg b {
   color: var(--c-red);
+  font-weight: 700;
 }
 
 .nv {
   display: flex;
-  gap: 20px;
+  gap: 4px;
   flex-wrap: wrap;
   align-items: center;
 }
 
 .nv a {
-  color: var(--c-muted);
-  text-decoration: none;
-  font-size: 15px;
-  min-height: 44px;
   display: flex;
   align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  color: var(--c-text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
 }
 
 .nv a:hover {
-  color: var(--c-green);
+  background: var(--c-green-soft);
 }
 
 .nv a.on {
-  color: var(--c-green);
-  font-weight: 700;
+  background: var(--c-green);
+  color: #fff;
+  font-weight: 600;
 }
 
 /* Основная область */
 .mn {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 48px;
+  padding: 20px 48px 24px;
   flex: 1;
 }
 
-h1 {
-  margin: 0 0 8px;
-  font-size: 34px;
-  font-family: Georgia, serif;
-}
-
 .sub {
-  margin: 0 0 28px;
   color: var(--c-muted);
+  margin-top: 4px;
 }
 
 /* Карточка */
@@ -143,7 +164,7 @@ h1 {
   background: var(--c-card);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
-  padding: 24px;
+  padding: 20px;
 }
 
 /* Поля формы */
@@ -151,7 +172,7 @@ label {
   display: block;
   font-weight: 600;
   font-size: 14px;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 input[type='text'],
@@ -160,147 +181,183 @@ input[type='password'],
 input[type='number'],
 select {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--c-input-border);
+  border: 1.5px solid var(--c-input-border);
   border-radius: var(--radius-input);
-  font-size: 16px;
+  font: 16px Onest, sans-serif;
+  color: var(--c-text);
   background: var(--c-card);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
-input:focus,
-select:focus,
-button:focus-visible {
-  outline: 2px solid var(--c-green);
-  outline-offset: 1px;
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--c-green-dark);
+  outline-offset: 2px;
 }
 
-/* Кнопки */
+/* Кнопки — pill */
 .bt {
-  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
   padding: 0 24px;
-  border: 0;
-  border-radius: var(--radius-input);
+  border: 2px solid var(--c-green);
+  border-radius: var(--radius-pill);
   background: var(--c-green);
   color: #fff;
-  font-size: 16px;
-  font-weight: 600;
+  font: 600 16px Onest, sans-serif;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .bt:hover {
-  background: #285d44;
+  background: var(--c-green-hover);
+  border-color: var(--c-green-hover);
 }
 
 .bt:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
 .b2 {
   background: var(--c-card);
-  color: var(--c-green);
-  border: 1.5px solid var(--c-green);
+  color: var(--c-green-hover);
 }
 
 .b2:hover {
   background: var(--c-green-soft);
+  color: var(--c-green-dark);
 }
 
 /* Подсказка / ошибка под полем */
 .hn {
   font-size: 13px;
   color: var(--c-muted);
-  margin: -10px 0 16px;
+  margin: -8px 0 12px;
 }
 
 .hn.err {
   color: var(--c-red);
 }
 
-/* Табы Вход / Регистрация */
+/* Герой-секция экрана входа */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-green);
+  color: #fff8ea;
+  padding: 16px 48px 64px;
+}
+
+.hero .lg {
+  color: #fff8ea;
+}
+
+.hero .lg b {
+  color: var(--c-yellow);
+}
+
+.hero h1 {
+  font: 700 clamp(24px, 3.6vw, 40px)/1.16 Unbounded, Onest, sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.hero .sub {
+  color: #f0fbf3;
+}
+
+/* Декоративные стикеры на герое */
+.stk {
+  position: absolute;
+}
+
+@media (max-width: 900px) {
+  .stk {
+    display: none;
+  }
+
+  .hero {
+    padding: 16px 20px 84px;
+  }
+
+  .hd {
+    padding: 8px 20px;
+  }
+
+  .mn {
+    padding: 16px 20px 20px;
+  }
+}
+
+/* Карточка поверх героя */
+.auth-card {
+  position: relative;
+  z-index: 2;
+  background: var(--c-card);
+  border-radius: var(--radius-card-auth);
+  padding: 24px;
+  box-shadow: var(--c-shadow);
+}
+
+/* Табы Вход / Регистрация — pill-переключатель */
 .tb {
   display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 16px;
+  background: var(--c-bg);
+  border-radius: 26px;
 }
 
 .tb button {
   flex: 1;
-  text-align: center;
-  padding: 12px;
-  background: none;
+  min-height: 40px;
   border: 0;
-  border-bottom: 3px solid var(--c-border);
+  border-radius: 20px;
+  background: transparent;
   color: var(--c-muted);
-  font-size: 16px;
+  font: 600 15px Onest, sans-serif;
   cursor: pointer;
 }
 
 .tb button.on {
-  border-color: var(--c-green);
-  color: var(--c-green);
-  font-weight: 700;
+  background: var(--c-green);
+  color: #fff;
 }
 
-/* Сетки */
-.g {
-  display: grid;
-  gap: 20px;
-}
-
-.g3 {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-
-.g2 {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-}
-
-/* Строка списка */
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  border-bottom: 1px solid var(--c-row-border);
-}
-
-.row label {
-  margin: 0;
-  font-weight: 400;
-  flex: 1;
-}
-
-/* Плашка (чип) */
-.ch {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 14px;
-  margin: 0 8px 8px 0;
-  border-radius: var(--radius-chip);
+/* Круглая иконка-плашка (список преимуществ) */
+.ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   background: var(--c-green-soft);
   color: var(--c-green-dark);
-  font-size: 14px;
-}
-
-.ch.r {
-  background: #f8e1da;
-  color: #8a2d14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Пользователь в хедере */
 .nv-user {
   font-size: 14px;
   color: var(--c-muted);
+  margin-left: 8px;
 }
 
 .nav-exit {
   min-height: 40px;
   padding: 0 16px;
   font-size: 14px;
+  border-radius: 20px;
 }
 
 /* Текстовая кнопка-ссылка */
@@ -316,6 +373,168 @@ button:focus-visible {
 
 .link-btn:hover {
   color: var(--c-green);
+}
+
+/* Сетки карточек */
+.g {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.g3 {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.g2 {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+/* Четыре колонки — каталог: плотнее, чтобы экран влезал целиком */
+.g4 {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+/* Строка списка (холодильник, корзина) */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.row label {
+  margin: 0;
+  font-weight: 400;
+  flex: 1;
+}
+
+/* Плашка (чип) */
+.ch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  margin: 0 8px 8px 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font-size: 14px;
+  cursor: default;
+}
+
+.ch.r {
+  background: #f8e1da;
+  color: #8a2d14;
+}
+
+/* Чип-переключатель (настройки кухни) */
+button.ch {
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+button.ch:hover {
+  border-color: var(--c-green);
+}
+
+button.ch.on {
+  background: var(--c-green);
+  color: #fff;
+}
+
+/* Плашка «демо-данные» на страницах-заглушках */
+.mock-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 12px;
+  margin-top: 8px;
+  border-radius: 13px;
+  background: #fff3cd;
+  color: #7a5a00;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Карточка рецепта: картинка-заглушка, мета, теги */
+.rc-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  margin: -20px -20px 12px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--c-green-soft);
+  font-size: 40px;
+}
+
+.rc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+.rc-tags {
+  margin-top: 10px;
+}
+
+/* Цена / количество в каталоге и корзине */
+.price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty button {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: 1.5px solid var(--c-input-border);
+  background: var(--c-card);
+  font: 600 18px Onest, sans-serif;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.qty button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.qty span {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Строка итого в корзине */
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Большая 404 */
+.nf-code {
+  font: 700 clamp(72px, 14vw, 160px)/1 Unbounded, Onest, sans-serif;
+  color: var(--c-green);
+  letter-spacing: -0.02em;
 }
 
 @media (max-width: 760px) {
@@ -354,3 +573,13 @@ button:focus-visible {
   }
 }
 
+.nf-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 48px 20px;
+}
