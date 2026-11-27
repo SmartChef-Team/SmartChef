@@ -547,3 +547,591 @@ button.ch.on {
   text-align: center;
   padding: 48px 20px;
 }
+
+/* Рецепт и холодильник внутри страницы корзины */
+.smartchef-app {
+  width: 100%;
+  min-width: 0;
+  color: var(--c-text);
+}
+
+.smartchef-app button {
+  cursor: pointer;
+}
+
+.smartchef-app .recipe-head,
+.smartchef-app .fridge-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.smartchef-app .eyebrow {
+  color: var(--c-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.smartchef-app .recipe-head h1,
+.smartchef-app .fridge-head h1 {
+  margin: 7px 0 14px;
+}
+
+.smartchef-app .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.smartchef-app .meta span {
+  padding: 8px 12px;
+  border-radius: var(--radius-input);
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font-size: 13px;
+}
+
+.smartchef-app .recipe-chooser {
+  display: grid;
+  width: min(330px, 100%);
+  gap: 7px;
+}
+
+.smartchef-app .recipe-chooser label {
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .recipe-chooser select {
+  margin: 0;
+}
+
+.smartchef-app .recipe-chooser small {
+  color: var(--c-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.smartchef-app .recipe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.smartchef-app .left-column {
+  display: grid;
+  gap: 20px;
+}
+
+.smartchef-app .smartchef-card {
+  min-width: 0;
+}
+
+.smartchef-app .smartchef-recipe-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.smartchef-app .smartchef-recipe-card .bt {
+  margin-top: 12px;
+}
+
+.smartchef-app .card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.smartchef-app .smartchef-card h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.smartchef-muted {
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .ingredients-list {
+  display: grid;
+  gap: 0;
+  margin-bottom: 18px;
+}
+
+.smartchef-app .ingredient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.smartchef-app .ingredient > div {
+  display: grid;
+  gap: 4px;
+}
+
+.smartchef-app .ingredient strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.smartchef-app .ingredient small {
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .ingredient .ch {
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.smartchef-app .smartchef-full {
+  width: 100%;
+}
+
+.smartchef-app .switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-input);
+  background: var(--c-bg);
+}
+
+.smartchef-app .switch button {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 11px;
+}
+
+.smartchef-app .switch button.selected {
+  background: var(--c-card);
+  color: var(--c-green);
+  box-shadow: 0 1px 3px #0001;
+}
+
+.smartchef-app .nutrition-main {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin: 14px 0 20px;
+}
+
+.smartchef-app .calorie {
+  display: flex;
+  min-width: 96px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.smartchef-app .calorie strong {
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+
+.smartchef-app .calorie span,
+.smartchef-app .macros span {
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .macros {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.smartchef-app .macros div {
+  display: grid;
+  gap: 6px;
+}
+
+.smartchef-app .macros b {
+  font-size: 14px;
+}
+
+.smartchef-app .macro-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.smartchef-app .macro-bars > div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-muted);
+  font-size: 11px;
+}
+
+.smartchef-app .bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--c-green-soft);
+}
+
+.smartchef-app .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-green);
+}
+
+.smartchef-app .footnote {
+  display: block;
+  margin-top: 14px;
+  color: var(--c-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.smartchef-app .steps-card {
+  padding: 20px;
+}
+
+.smartchef-app .steps {
+  display: grid;
+}
+
+.smartchef-app .step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 13px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.smartchef-app .step:first-child {
+  padding-top: 4px;
+}
+
+.smartchef-app .step:last-child {
+  border-bottom: 0;
+}
+
+.smartchef-app .step-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font: 700 13px Onest, sans-serif;
+}
+
+.smartchef-app .step-done .step-number {
+  background: var(--c-green);
+  color: #fff;
+}
+
+.smartchef-app .step-done h3 {
+  color: var(--c-muted);
+  text-decoration: line-through;
+}
+
+.smartchef-app .step-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.smartchef-app .step h3 {
+  margin: 5px 0 8px;
+  font-size: 15px;
+}
+
+.smartchef-app .step p {
+  color: var(--c-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.smartchef-app .check-step {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font-size: 11px;
+}
+
+.smartchef-app .timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-input);
+  background: var(--c-bg);
+}
+
+.smartchef-app .timer-display {
+  color: var(--c-green-dark);
+  font-size: 17px;
+}
+
+.smartchef-app .timer-display strong {
+  margin-left: 5px;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+
+.smartchef-app .timer-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.smartchef-app .timer-controls button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.smartchef-app .timer small {
+  width: 100%;
+  color: var(--c-muted);
+  font-size: 10px;
+}
+
+.smartchef-app .steps-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--c-border);
+}
+
+.smartchef-app .fridge-head p {
+  color: var(--c-muted);
+}
+
+.smartchef-app .fridge-count {
+  display: grid;
+  padding: 13px 19px;
+  border-radius: var(--radius-card);
+  background: var(--c-green-soft);
+  color: var(--c-green-dark);
+  text-align: center;
+}
+
+.smartchef-app .fridge-count strong {
+  font-size: 23px;
+}
+
+.smartchef-app .fridge-count span {
+  font-size: 11px;
+}
+
+.smartchef-app .add-card {
+  margin-bottom: 20px;
+}
+
+.smartchef-app .add-card h2 {
+  margin-bottom: 15px;
+}
+
+.smartchef-app .add-card form {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 10px;
+}
+
+.smartchef-app .add-card input {
+  min-width: 0;
+  margin: 0;
+}
+
+.smartchef-app .filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.smartchef-app .filter-row .ch {
+  margin: 0;
+}
+
+.smartchef-app .fridge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.smartchef-app .fridge-items .card-title {
+  margin-bottom: 10px;
+}
+
+.smartchef-app .fridge-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.smartchef-app .fridge-item:last-child {
+  border-bottom: 0;
+}
+
+.smartchef-app .food-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-input);
+  background: var(--c-bg);
+  font-size: 19px;
+}
+
+.smartchef-app .food-name {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.smartchef-app .food-name strong {
+  font-size: 13px;
+}
+
+.smartchef-app .food-name small {
+  color: var(--c-muted);
+  font-size: 10px;
+}
+
+.smartchef-app .smartchef-qty {
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .remove {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-bg);
+  color: var(--c-muted);
+  font-size: 18px;
+}
+
+.smartchef-app .remove:hover {
+  background: #f8e1da;
+  color: var(--c-red);
+}
+
+.smartchef-app .empty {
+  padding: 24px 0;
+  color: var(--c-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.smartchef-app .quick-add h2 {
+  margin-bottom: 7px;
+}
+
+.smartchef-app .quick-add > p {
+  margin-bottom: 16px;
+}
+
+.smartchef-app .quick-category {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.smartchef-app .quick-category:last-child {
+  border-bottom: 0;
+}
+
+.smartchef-app .quick-category h3 {
+  margin-bottom: 10px;
+  color: var(--c-muted);
+  font-size: 12px;
+}
+
+.smartchef-app .quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.smartchef-app .quick-chips .ch {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .smartchef-app .recipe-layout,
+  .smartchef-app .fridge-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .smartchef-app .recipe-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .smartchef-app .recipe-chooser {
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 620px) {
+  .smartchef-app .recipe-head h1,
+  .smartchef-app .fridge-head h1 {
+    font-size: 26px;
+  }
+
+  .smartchef-app .fridge-head {
+    align-items: flex-start;
+  }
+
+  .smartchef-app .add-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .smartchef-app .step {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .smartchef-app .step-number {
+    width: 28px;
+    height: 28px;
+  }
+
+  .smartchef-app .step-title-row {
+    align-items: flex-start;
+  }
+}
