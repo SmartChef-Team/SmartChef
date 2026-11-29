@@ -1,3 +1,8 @@
+import type {
+  SmartChefFridgeItem,
+  SmartChefRecipe,
+} from '../types/api'
+
 /**
  * Mock-данные для разделов, у которых ещё нет интеграции с бэкендом
  * (Рецепты, Холодильник, Каталог, Корзина, Кухня).
@@ -19,58 +24,153 @@ function delay<T>(data: T, ms = MOCK_DELAY_MS): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
 }
 
-/* ── Рецепты ─────────────────────────────────────────────── */
+/* ── SmartChef: рецепты и холодильник ────────────────────── */
 
-export interface Recipe {
-  id: number
-  title: string
-  emoji: string
-  /** минуты */
-  minutes: number
-  servings: number
-  kcal: number
-  tags: string[]
-}
-
-const recipes: Recipe[] = [
-  { id: 1, title: 'Паста с курицей и шпинатом', emoji: '🍝', minutes: 25, servings: 4, kcal: 520, tags: ['ужин', '30 минут'] },
-  { id: 2, title: 'Гречневая каша с грибами', emoji: '🥘', minutes: 30, servings: 3, kcal: 410, tags: ['обед', 'вегетарианское'] },
-  { id: 3, title: 'Омлет с томатами и зеленью', emoji: '🍳', minutes: 10, servings: 2, kcal: 290, tags: ['завтрак', 'быстро'] },
-  { id: 4, title: 'Запечённый лосось с брокколи', emoji: '🐟', minutes: 35, servings: 4, kcal: 460, tags: ['ужин', 'духовка'] },
-  { id: 5, title: 'Творожная запеканка', emoji: '🧁', minutes: 45, servings: 6, kcal: 330, tags: ['десерт', 'духовка'] },
-  { id: 6, title: 'Салат с фасолью и авокадо', emoji: '🥗', minutes: 15, servings: 2, kcal: 350, tags: ['обед', 'вегетарианское'] },
+const smartChefRecipes: SmartChefRecipe[] = [
+  {
+    id: 'chicken',
+    name: 'Курица с овощами гриль',
+    category: 'Гриль',
+    total: '40 мин',
+    servings: 4,
+    imageEmoji: '🍗',
+    kcal: 168,
+    protein: 20.4,
+    fat: 6.8,
+    carbs: 5.2,
+    servingWeight: 350,
+    ingredients: [
+      { name: 'Куриное филе', qty: '1 кг', have: true },
+      { name: 'Помидоры', qty: '400 г', have: true },
+      { name: 'Кабачок', qty: '500 г', have: false },
+      { name: 'Оливковое масло', qty: '40 мл', have: true },
+      { name: 'Специи для гриля', qty: 'по вкусу', have: false },
+    ],
+    steps: [
+      {
+        title: 'Подготовьте продукты',
+        desc: 'Нарежьте овощи крупными кусочками. Куриное филе подготовьте для гриля.',
+        timer: 0,
+      },
+      {
+        title: 'Замаринуйте курицу',
+        desc: 'Смешайте курицу с оливковым маслом и специями. Оставьте мариноваться.',
+        timer: 10,
+      },
+      {
+        title: 'Приготовьте на гриле',
+        desc: 'Выложите курицу и овощи на гриль. Готовьте курицу по 6–7 минут с каждой стороны, овощи до мягкости.',
+        timer: 7,
+      },
+      {
+        title: 'Подавайте',
+        desc: 'Разложите курицу и овощи по тарелкам. При необходимости добавьте свежую зелень.',
+        timer: 0,
+      },
+    ],
+  },
+  {
+    id: 'pasta',
+    name: 'Паста с томатами и сыром',
+    category: 'Итальянская кухня',
+    total: '25 мин',
+    servings: 2,
+    imageEmoji: '🍝',
+    kcal: 205,
+    protein: 8.5,
+    fat: 7.2,
+    carbs: 28.6,
+    servingWeight: 280,
+    ingredients: [
+      { name: 'Паста', qty: '200 г', have: true },
+      { name: 'Помидоры', qty: '250 г', have: true },
+      { name: 'Сыр', qty: '100 г', have: true },
+      { name: 'Оливковое масло', qty: '15 мл', have: true },
+      { name: 'Зелень', qty: '1 пучок', have: true },
+    ],
+    steps: [
+      {
+        title: 'Подготовьте ингредиенты',
+        desc: 'Нарежьте томаты, натрите сыр и подготовьте зелень.',
+        timer: 0,
+      },
+      {
+        title: 'Отварите пасту',
+        desc: 'Отварите пасту в подсоленной воде до состояния al dente.',
+        timer: 10,
+      },
+      {
+        title: 'Приготовьте соус',
+        desc: 'Обжарьте томаты на оливковом масле, добавьте пасту и перемешайте.',
+        timer: 5,
+      },
+      {
+        title: 'Добавьте сыр и подавайте',
+        desc: 'Добавьте сыр и зелень, перемешайте и подавайте горячей.',
+        timer: 0,
+      },
+    ],
+  },
 ]
 
-export function loadRecipes(): Promise<Recipe[]> {
-  if (USE_MOCKS) return delay(recipes)
+export const defaultSmartChefFridge: SmartChefFridgeItem[] = [
+  { id: 1, name: 'Помидоры', qty: '6 шт.', category: 'Овощи' },
+  { id: 2, name: 'Куриное филе', qty: '1 кг', category: 'Мясо и рыба' },
+  { id: 3, name: 'Сыр', qty: '200 г', category: 'Молочка и яйца' },
+  { id: 4, name: 'Паста', qty: '500 г', category: 'Другое' },
+  { id: 5, name: 'Зелень', qty: '1 пучок', category: 'Овощи' },
+]
+
+export const smartChefFridgeCategories = [
+  'Все',
+  'Молочка и яйца',
+  'Мясо и рыба',
+  'Овощи',
+  'Фрукты',
+  'Другое',
+]
+
+export const smartChefQuickItems: Record<string, string[]> = {
+  'Молочка и яйца': ['Молоко', 'Сыр', 'Яйца', 'Йогурт', 'Сливочное масло'],
+  'Мясо и рыба': ['Куриное филе', 'Говядина', 'Рыба', 'Фарш'],
+  Овощи: ['Помидоры', 'Огурцы', 'Кабачок', 'Картофель', 'Морковь', 'Зелень'],
+  Фрукты: ['Яблоки', 'Бананы', 'Лимон', 'Апельсины'],
+  Другое: ['Паста', 'Рис', 'Оливковое масло', 'Специи'],
+}
+
+export function getSmartChefCategory(name: string): string {
+  const normalized = name.toLowerCase()
+  if (
+    ['молоко', 'сыр', 'яйца', 'йогурт', 'сливочное масло'].some((item) =>
+      normalized.includes(item),
+    )
+  ) {
+    return 'Молочка и яйца'
+  }
+  if (['курица', 'говядина', 'рыба', 'фарш'].some((item) => normalized.includes(item))) {
+    return 'Мясо и рыба'
+  }
+  if (
+    ['помидор', 'огурец', 'кабачок', 'картофель', 'морковь', 'зелень'].some(
+      (item) => normalized.includes(item),
+    )
+  ) {
+    return 'Овощи'
+  }
+  if (['яблок', 'банан', 'лимон', 'апельсин'].some((item) => normalized.includes(item))) {
+    return 'Фрукты'
+  }
+  return 'Другое'
+}
+
+export function loadSmartChefRecipes(): Promise<SmartChefRecipe[]> {
+  if (USE_MOCKS) return delay(smartChefRecipes)
   // Здесь будет GET /api/v1/recipes, когда бэкенд будет готов
   return Promise.resolve([])
 }
 
-/* ── Холодильник (инвентарь) ─────────────────────────────── */
-
-export interface FridgeItem {
-  id: number
-  name: string
-  qty: string
-  /** до какой даты годен (ISO) */
-  expires: string
-  group: string
-}
-
-const fridgeItems: FridgeItem[] = [
-  { id: 1, name: 'Куриное филе', qty: '800 г', expires: '2026-11-23', group: 'Мясо и рыба' },
-  { id: 2, name: 'Лосось (стейк)', qty: '2 шт', expires: '2026-11-22', group: 'Мясо и рыба' },
-  { id: 3, name: 'Молоко 2,5%', qty: '1 л', expires: '2026-11-28', group: 'Молочное' },
-  { id: 4, name: 'Творог 5%', qty: '400 г', expires: '2026-11-24', group: 'Молочное' },
-  { id: 5, name: 'Яйца', qty: '10 шт', expires: '2026-12-05', group: 'Молочное' },
-  { id: 6, name: 'Брокколи', qty: '500 г', expires: '2026-11-25', group: 'Овощи' },
-  { id: 7, name: 'Томаты', qty: '600 г', expires: '2026-11-24', group: 'Овощи' },
-  { id: 8, name: 'Шпинат', qty: '200 г', expires: '2026-11-22', group: 'Овощи' },
-]
-
-export function loadFridge(): Promise<FridgeItem[]> {
-  if (USE_MOCKS) return delay(fridgeItems)
+export function loadSmartChefFridge(): Promise<SmartChefFridgeItem[]> {
+  if (USE_MOCKS) return delay(defaultSmartChefFridge)
   // Здесь будет GET /api/v1/inventory, когда бэкенд будет готов
   return Promise.resolve([])
 }

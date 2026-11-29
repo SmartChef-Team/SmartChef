@@ -1,12 +1,6 @@
-/**
- * Корзина и оформление — UI-заглушка: позиции из mock-данных,
- * степперы количества и итог работают локально, оформление заказа
- * (реальный POST) появится с бэкендом.
- */
-
 import { useEffect, useState } from 'react'
-import { loadCart, type CartItem } from '../mocks'
 import { MockNotice } from '../components/MockNotice'
+import { loadCart, type CartItem } from '../mocks'
 
 export function CartPage() {
   const [items, setItems] = useState<CartItem[] | null>(null)
@@ -22,14 +16,19 @@ export function CartPage() {
   }, [])
 
   const setQty = (id: number, delta: number) => {
-    setItems((prev) =>
-      (prev ?? []).map((it) =>
-        it.id === id ? { ...it, qty: Math.max(1, it.qty + delta) } : it,
+    setItems((previous) =>
+      (previous ?? []).map((item) =>
+        item.id === id
+          ? { ...item, qty: Math.max(1, item.qty + delta) }
+          : item,
       ),
     )
   }
 
-  const total = (items ?? []).reduce((sum, it) => sum + it.price * it.qty, 0)
+  const total = (items ?? []).reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0,
+  )
 
   return (
     <>
@@ -37,24 +36,49 @@ export function CartPage() {
       <p className="sub">Доставим всё, что нужно для выбранных рецептов.</p>
       <MockNotice />
 
-      {items === null && <p className="hn" style={{ marginTop: 20 }}>Загружаем…</p>}
+      {items === null && (
+        <p className="hn" style={{ marginTop: 20 }}>
+          Загружаем…
+        </p>
+      )}
 
       {items !== null && (
         <div className="cd" style={{ marginTop: 16, maxWidth: 720 }}>
-          {items.map((it) => (
-            <div key={it.id} className="row">
-              <span aria-hidden="true" style={{ fontSize: 26 }}>{it.emoji}</span>
+          {items.map((item) => (
+            <div key={item.id} className="row">
+              <span aria-hidden="true" style={{ fontSize: 26 }}>
+                {item.emoji}
+              </span>
               <label>
-                {it.name}
-                <span style={{ color: 'var(--c-muted)' }}> · {it.price} ₽ / {it.unit}</span>
+                {item.name}
+                <span style={{ color: 'var(--c-muted)' }}>
+                  {' '}
+                  · {item.price} ₽ / {item.unit}
+                </span>
               </label>
               <span className="qty">
-                <button type="button" onClick={() => setQty(it.id, -1)} disabled={it.qty <= 1} aria-label={`Убрать одну ${it.name}`}>−</button>
-                <span>{it.qty}</span>
-                <button type="button" onClick={() => setQty(it.id, 1)} aria-label={`Добавить одну ${it.name}`}>+</button>
+                <button
+                  type="button"
+                  onClick={() => setQty(item.id, -1)}
+                  disabled={item.qty <= 1}
+                  aria-label={`Убрать одну ${item.name}`}
+                >
+                  −
+                </button>
+                <span>{item.qty}</span>
+                <button
+                  type="button"
+                  onClick={() => setQty(item.id, 1)}
+                  aria-label={`Добавить одну ${item.name}`}
+                >
+                  +
+                </button>
               </span>
-              <span className="price" style={{ minWidth: 90, textAlign: 'right' }}>
-                {it.price * it.qty} ₽
+              <span
+                className="price"
+                style={{ minWidth: 90, textAlign: 'right' }}
+              >
+                {item.price * item.qty} ₽
               </span>
             </div>
           ))}

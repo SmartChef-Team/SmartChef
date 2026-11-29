@@ -1,5 +1,5 @@
 /**
- * Типы под контракт Go API (см. backend/internal/handler/dto).
+ * Типы API-контрактов и общих моделей приложения.
  */
 
 /** Ответ GET /api/v1/auth/me */
@@ -28,4 +28,44 @@ export interface TokenResponse {
 /** Ответы register / verify-email / resend-verification */
 export interface MessageResponse {
   message: string
+}
+
+export interface SmartChefIngredient {
+  name: string
+  qty: string
+  have: boolean
+}
+
+export interface SmartChefStep {
+  title: string
+  desc: string
+  timer: number
+}
+
+export interface SmartChefRecipe {
+  id: string
+  name: string
+  category: string
+  total: string
+  servings: number
+  imageEmoji: string
+  kcal: number
+  protein: number
+  fat: number
+  carbs: number
+  servingWeight: number
+  ingredients: SmartChefIngredient[]
+  steps: SmartChefStep[]
+}
+
+export interface SmartChefFridgeItem {
+  id: number
+  name: string
+  qty: string
+  category: string
+}
+
+export interface SmartChefTimerState {
+  remaining: number
+  running: boolean
 }
