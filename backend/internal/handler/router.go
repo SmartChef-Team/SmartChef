@@ -18,6 +18,9 @@ func SetupRouter(
 	ingredientHandler *IngredientHandler,
 	inventoryHandler *InventoryHandler,
 	mealPlanHandler *MealPlanHandler,
+	recipeHandler *RecipeHandler,
+	menuHandler *MenuHandler,
+	shoppingListHandler *ShoppingListHandler,
 ) *gin.Engine {
 	r := gin.Default()
 
@@ -124,6 +127,45 @@ func SetupRouter(
 		inventory.DELETE(
 			"/:id",
 			inventoryHandler.DeleteItem,
+		)
+	}
+
+	// Каталог опубликованных рецептов.
+	recipes := api.Group("/recipes")
+	{
+		recipes.GET("", recipeHandler.GetAll)
+		recipes.GET("/:id", recipeHandler.GetByID)
+	}
+
+	// Генерация меню пользователя.
+	menus := api.Group("/menus")
+	menus.Use(requireAuth)
+	{
+		menus.POST("/generate", menuHandler.Generate)
+		menus.GET("/:id", menuHandler.GetByID)
+	}
+
+	// ==========================================
+	// Списки покупок пользователя
+	// ==========================================
+
+	shoppingLists := api.Group("/shopping-lists")
+
+	// Все операции требуют авторизации.
+	shoppingLists.Use(requireAuth)
+
+	{
+		// Сформировать список покупок
+		// на основе сохранённого меню.
+		shoppingLists.POST(
+			"/generate",
+			shoppingListHandler.Generate,
+		)
+
+		// Получить существующий список покупок.
+		shoppingLists.GET(
+			"/:id",
+			shoppingListHandler.GetByID,
 		)
 	}
 

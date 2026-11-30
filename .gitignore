@@ -44,6 +44,7 @@ pnpm-debug.log*
 .env.development.local
 .env.test.local
 .env.production.local
+/deploy/build/
 
 # ==========================================
 # 3. Окружение и Секреты (КРИТИЧНО)
