@@ -1,92 +1,118 @@
 package handler
 
 import (
+	"context"
+	"database/sql"
+	"errors"
+	"log"
 	"net/http"
-	"smartchef/internal/handler/dto"
 	"strconv"
+
+	"smartchef/internal/domain"
 
 	"github.com/gin-gonic/gin"
 )
 
-type RecipeHandler struct{}
+type RecipeReader interface {
+	GetAll(
+		context.Context,
+		int,
+		int,
+	) ([]domain.Recipe, error)
 
-func NewRecipeHandler() *RecipeHandler {
-	return &RecipeHandler{}
+	GetByID(
+		context.Context,
+		int64,
+	) (*domain.Recipe, error)
 }
 
+type RecipeHandler struct {
+	repo RecipeReader
+}
+
+func NewRecipeHandler(repo RecipeReader) *RecipeHandler {
+	return &RecipeHandler{
+		repo: repo,
+	}
+}
+
+// GetAll возвращает каталог опубликованных рецептов.
 func (h *RecipeHandler) GetAll(c *gin.Context) {
-	mockRecipes := []dto.RecipeResponse{
-		{
-			ID:           1,
-			Title:        "Омлет",
-			Description:  "Простой и быстрый завтрак",
-			CookingTime:  10,
-			BasePortions: 1,
-			Instructions: []dto.StepResponse{
-				{Number: 1, Text: "Взбить яйца с молоком"},
-				{Number: 2, Text: "Вылить на разогретую сковороду и жарить 5 минут"},
-			},
-			ImageURL:    "https://example.com/omlet.jpg",
-			IsGenerated: false,
-		},
-		{
-			ID:           2,
-			Title:        "Паста карбонара",
-			Description:  "Классическая итальянская паста",
-			CookingTime:  25,
-			BasePortions: 2,
-			Instructions: []dto.StepResponse{
-				{Number: 1, Text: "Отварить макароны"},
-				{Number: 2, Text: "Обжарить бекон"},
-				{Number: 3, Text: "Смешать с соусом и сыром"},
-			},
-			ImageURL:    "https://example.com/carbonara.jpg",
-			IsGenerated: false,
-		},
-	}
-	c.JSON(http.StatusOK, mockRecipes)
-}
+	limit, err := strconv.Atoi(
+		c.DefaultQuery("limit", "20"),
+	)
 
-func (h *RecipeHandler) GetByID(c *gin.Context) {
-	id := c.Param("id")
-
-	mockRecipe := dto.RecipeResponse{
-		ID:           1,
-		Title:        "Омлет",
-		Description:  "Простой и быстрый завтрак",
-		CookingTime:  10,
-		BasePortions: 1,
-		Instructions: []dto.StepResponse{
-			{Number: 1, Text: "Взбить яйца с молоком"},
-			{Number: 2, Text: "Вылить на разогретую сковороду и жарить 5 минут"},
-		},
-		ImageURL:    "https://example.com/omlet.jpg",
-		IsGenerated: false,
-	}
-
-	if parsedID, err := strconv.ParseInt(id, 10, 64); err == nil {
-		mockRecipe.ID = parsedID
-	}
-
-	c.JSON(http.StatusOK, mockRecipe)
-}
-
-func (h *RecipeHandler) Create(c *gin.Context) {
-	var req dto.CreateRecipeRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if err != nil || limit < 1 || limit > 100 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid limit",
+		})
 		return
 	}
 
-	response := dto.RecipeResponse{
-		ID:           3,
-		Title:        req.Title,
-		Description:  req.Description,
-		CookingTime:  req.CookingTime,
-		BasePortions: req.BasePortions,
-		Instructions: req.Instructions,
-		ImageURL:     req.ImageURL,
-		IsGenerated:  req.IsGenerated,
+	offset, err := strconv.Atoi(
+		c.DefaultQuery("offset", "0"),
+	)
+
+	if err != nil || offset < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid offset",
+		})
+		return
 	}
-	c.JSON(http.StatusCreated, response)
+
+	recipes, err := h.repo.GetAll(
+		c.Request.Context(),
+		limit,
+		offset,
+	)
+
+	if err != nil {
+		log.Printf("get recipes: %v", err)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "database error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, recipes)
+}
+
+// GetByID возвращает один опубликованный рецепт.
+func (h *RecipeHandler) GetByID(c *gin.Context) {
+	id, err := strconv.ParseInt(
+		c.Param("id"),
+		10,
+		64,
+	)
+
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid recipe id",
+		})
+		return
+	}
+
+	recipe, err := h.repo.GetByID(
+		c.Request.Context(),
+		id,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "recipe not found",
+		})
+		return
+	}
+
+	if err != nil {
+		log.Printf("get recipe %d: %v", id, err)
+
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "database error",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, recipe)
 }

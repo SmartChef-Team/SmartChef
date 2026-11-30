@@ -81,6 +81,10 @@ func run() error {
 
 	mealPlanRepo := repository.NewMealPlanRepository(db)
 
+	recipeRepo := repository.NewRecipeRepository(db)
+
+	menuRepo := repository.NewMenuRepository(db)
+
 	authService := service.NewAuthService(
 		registrationRepo,
 		service.Argon2idHasher{},
@@ -149,6 +153,37 @@ func run() error {
 		mealPlanRepo,
 	)
 
+	// Обработчик каталога рецептов.
+	recipeHandler := handler.NewRecipeHandler(recipeRepo)
+
+	// Алгоритм выбора блюд.
+	recipeSelector := service.NewRecipeSelectionService()
+
+	// Сервис генерации меню.
+	menuGenerationService := service.NewMenuGenerationService(
+		recipeRepo,
+		menuRepo,
+		recipeSelector,
+	)
+
+	// Обработчик HTTP-запросов меню.
+	menuHandler := handler.NewMenuHandler(
+		menuGenerationService,
+	)
+
+	// Репозиторий списков покупок.
+	shoppingListRepo := repository.NewShoppingListRepository(db)
+
+	// Сервис генерации списков покупок.
+	shoppingListService := service.NewShoppingListGenerationService(
+		shoppingListRepo,
+	)
+
+	// HTTP-обработчик списков покупок.
+	shoppingListHandler := handler.NewShoppingListHandler(
+		shoppingListService,
+	)
+
 	router := handler.SetupRouter(
 		userHandler,
 		authHandler,
@@ -161,13 +196,14 @@ func run() error {
 		ingredientHandler,
 		inventoryHandler,
 		mealPlanHandler,
+		recipeHandler,
+		menuHandler,
+		shoppingListHandler,
 	)
 
-	log.Println("SmartChef API запускается на порту 8080")
-
+	log.Println("SmartChef API запускается на :8080")
 	if err := router.Run(":8080"); err != nil {
 		return fmt.Errorf("run API server: %w", err)
 	}
-
 	return nil
 }
