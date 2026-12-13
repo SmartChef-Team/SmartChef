@@ -307,3 +307,16 @@ func TestRecipeSelectionIgnoresExpiredStock(t *testing.T) {
 		t.Fatal("expired products must not be counted")
 	}
 }
+
+func TestMenuDiversityAndFavorites(t *testing.T) {
+	a := makeRecipeCandidate(1, 11, 4)
+	b := makeRecipeCandidate(2, 12, 8)
+	c := makeRecipeCandidate(3, 13, 9)
+	c.MealTypes = []string{"dinner"}
+	selected, err := NewRecipeSelectionService().Select(MenuSelectionRequest{
+		DishCount: 2, Servings: 1, MaxCookingMinutes: 30, Favorites: []int64{12},
+	}, []RecipeCandidate{a, b, c}, nil, time.Now())
+	if err != nil || len(selected) != 2 || selected[0].RecipeID != 2 || selected[1].RecipeID != 3 {
+		t.Fatalf("want favorite followed by different meal, got %+v (%v)", selected, err)
+	}
+}

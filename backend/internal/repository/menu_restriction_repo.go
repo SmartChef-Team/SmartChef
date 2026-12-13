@@ -3,86 +3,33 @@ package repository
 import (
 	"context"
 	"errors"
-	"fmt"
 
-	"github.com/lib/pq"
+	"smartchef/internal/domain"
 )
 
-var ErrMenuRequiresRegeneration = errors.New(
-	"menu is no longer compatible with current restrictions",
-)
+var ErrMenuRequiresRegeneration = errors.New("menu is no longer compatible with current settings")
 
-// GetCompatibleRecipeIDs возвращает ID рецептов,
-// совместимость которых со всеми ограничениями
-// пользователя подтверждена.
-//
-// Если хотя бы для одного ограничения нет
-// положительной проверки, рецепт исключается.
-func (r *MenuRepository) GetCompatibleRecipeIDs(
-	ctx context.Context,
-	userID int64,
-	recipeIDs []int64,
-) (map[int64]bool, error) {
-	allowed := make(map[int64]bool)
+// MenuPage returns only metadata. Composition and instructions are fetched in
+// batches for qualifying candidates, not twice for every public recipe.
+func (r *RecipeRepository) MenuPage(ctx context.Context, userID, after int64, limit int) ([]domain.Recipe, error) {
+	recipes := []domain.Recipe{}
+	err := r.db.SelectContext(ctx, &recipes, `
+ SELECT r.id,r.revision,r.title,r.cooking_time_minutes AS cooking_time,r.base_portions,r.review_status
+ FROM recipes r
+ WHERE r.id > $2 AND r.review_status='approved'
+ AND recipe_allowed(r.id,r.revision,$1)
+ AND EXISTS (SELECT FROM recipe_steps s WHERE s.recipe_id=r.id)
+ AND EXISTS (SELECT FROM recipe_ingredients i WHERE i.recipe_id=r.id)
+ AND NOT EXISTS (SELECT FROM recipe_ingredients ri JOIN ingredients i ON i.id=ri.ingredient_id
+                WHERE ri.recipe_id=r.id AND ri.unit<>i.base_unit)
+ ORDER BY r.id LIMIT $3`, userID, after, limit)
+	return recipes, err
+}
 
-	if userID <= 0 {
-		return nil, fmt.Errorf("invalid user id")
+func (r *MenuRepository) Latest(ctx context.Context, userID int64) (*domain.Menu, error) {
+	var id int64
+	if err := r.db.GetContext(ctx, &id, "SELECT id FROM menus WHERE user_id=$1 ORDER BY id DESC LIMIT 1", userID); err != nil {
+		return nil, err
 	}
-
-	if len(recipeIDs) == 0 {
-		return allowed, nil
-	}
-
-	const query = `
-		SELECT r.id
-		FROM recipes r
-		WHERE r.id = ANY($1::bigint[])
-		  AND r.review_status = 'approved'
-		  AND NOT EXISTS (
-		      SELECT 1
-		      FROM user_restrictions ur
-		      WHERE ur.user_id = $2
-		        AND (
-		            lower(btrim(ur.type)) NOT IN (
-		                'allergy',
-		                'diet',
-		                'dislike'
-		            )
-		            OR btrim(ur."value") = ''
-		            OR NOT EXISTS (
-		                SELECT 1
-		                FROM recipe_restriction_checks rc
-		                WHERE rc.recipe_id = r.id
-		                  AND rc.restriction_type =
-		                      lower(btrim(ur.type))
-		                  AND rc.restriction_value =
-		                      lower(btrim(ur."value"))
-		                  AND rc.is_compatible = TRUE
-		            )
-		        )
-		  )
-	`
-
-	var ids []int64
-
-	err := r.db.SelectContext(
-		ctx,
-		&ids,
-		query,
-		pq.Array(recipeIDs),
-		userID,
-	)
-
-	if err != nil {
-		return nil, fmt.Errorf(
-			"filter recipes by restrictions: %w",
-			err,
-		)
-	}
-
-	for _, id := range ids {
-		allowed[id] = true
-	}
-
-	return allowed, nil
+	return r.GetByID(ctx, userID, id)
 }

@@ -221,3 +221,22 @@ func writeShoppingListError(
 		)
 	}
 }
+
+func (h *ShoppingListHandler) RefreshPrices(c *gin.Context) {
+	principal, ok := middleware.CurrentPrincipal(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "authentication required"})
+		return
+	}
+	id, err := parseShoppingListID(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid shopping list id"})
+		return
+	}
+	list, err := h.service.RefreshPrices(c.Request.Context(), principal.UserID, id)
+	if err != nil {
+		writeShoppingListError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, list)
+}

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -11,14 +10,9 @@ import (
 )
 
 const menuRecipePageSize = 100
-const maxMenuCatalogRecipes = 500
 
 type MenuRecipeCatalog interface {
-	GetAll(
-		ctx context.Context,
-		limit int,
-		offset int,
-	) ([]domain.Recipe, error)
+	MenuPage(ctx context.Context, userID, after int64, limit int) ([]domain.Recipe, error)
 }
 
 type GenerateMenuInput struct {
@@ -72,146 +66,46 @@ func (s *MenuGenerationService) Generate(
 		)
 	}
 
-	// Получаем опубликованные рецепты постранично.
-	// Для MVP ограничиваем каталог 500 рецептами.
-	allRecipes := make([]domain.Recipe, 0)
-
-	for offset := 0; offset < maxMenuCatalogRecipes; offset += menuRecipePageSize {
-		page, err := s.recipes.GetAll(
-			ctx,
-			menuRecipePageSize,
-			offset,
-		)
+	candidates := []RecipeCandidate{}
+	var after int64
+	for {
+		page, err := s.recipes.MenuPage(ctx, userID, after, menuRecipePageSize)
 		if err != nil {
-			return nil, fmt.Errorf("load recipe page: %w", err)
+			return nil, fmt.Errorf("read menu candidates: %w", err)
 		}
-
-		allRecipes = append(allRecipes, page...)
-
+		if len(page) == 0 {
+			break
+		}
+		ids := make([]int64, 0, len(page))
+		for _, recipe := range page {
+			ids = append(ids, recipe.ID)
+		}
+		ingredients, err := s.menus.GetRecipeIngredients(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		if err = attachMenuIngredients(page, ingredients); err != nil {
+			return nil, repository.ErrMenuRequiresRegeneration
+		}
+		steps, err := s.menus.GetRecipeSteps(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		attachMenuSteps(page, steps)
+		types, err := s.menus.GetMealTypes(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		for _, recipe := range page {
+			candidates = append(candidates, RecipeCandidate{Recipe: recipe, MealTypes: types[recipe.ID]})
+		}
 		if len(page) < menuRecipePageSize {
 			break
 		}
+		after = page[len(page)-1].ID
 	}
-
-	// Не игнорируем остальные рецепты молча.
-	if len(allRecipes) == maxMenuCatalogRecipes {
-		page, err := s.recipes.GetAll(
-			ctx,
-			1,
-			maxMenuCatalogRecipes,
-		)
-		if err != nil {
-			return nil, fmt.Errorf(
-				"check recipe catalog limit: %w",
-				err,
-			)
-		}
-
-		if len(page) != 0 {
-			return nil, errors.New(
-				"recipe catalog exceeds MVP selection limit",
-			)
-		}
-	}
-
-	// Получаем ID всех кандидатов.
-	ids := make([]int64, 0, len(allRecipes))
-
-	for _, recipe := range allRecipes {
-		ids = append(ids, recipe.ID)
-	}
-
-	// Проверяем совместимость каждого рецепта
-	// со всеми ограничениями пользователя.
-	allowedIDs, err := s.menus.GetCompatibleRecipeIDs(
-		ctx,
-		userID,
-		ids,
-	)
-
-	if err != nil {
-		return nil, fmt.Errorf(
-			"check recipe restrictions: %w",
-			err,
-		)
-	}
-
-	// Оставляем только разрешённые рецепты.
-	compatibleRecipes := make(
-		[]domain.Recipe,
-		0,
-		len(allRecipes),
-	)
-
-	for _, recipe := range allRecipes {
-		if allowedIDs[recipe.ID] {
-			compatibleRecipes = append(
-				compatibleRecipes,
-				recipe,
-			)
-		}
-	}
-
-	// Если у пользователя есть ограничения,
-	// но ни один рецепт не прошёл проверку,
-	// сообщаем о необходимости подтверждения.
-	if profile.RestrictionsCount > 0 &&
-		len(compatibleRecipes) == 0 {
+	if profile.RestrictionsCount > 0 && len(candidates) == 0 {
 		return nil, ErrUnverifiedMenuRestrictions
-	}
-
-	allRecipes = compatibleRecipes
-
-	// Обновляем список ID после фильтрации.
-	ids = make([]int64, 0, len(allRecipes))
-
-	for _, recipe := range allRecipes {
-		ids = append(ids, recipe.ID)
-	}
-
-	// The list endpoint may return only recipe metadata. Always load
-	// compositions explicitly: inventory coverage needs ingredient IDs,
-	// quantities, and units for every candidate.
-	ingredientsByRecipe, err := s.menus.GetRecipeIngredients(ctx, ids)
-	if err != nil {
-		return nil, fmt.Errorf("load menu recipe ingredients: %w", err)
-	}
-	if err := attachMenuIngredients(allRecipes, ingredientsByRecipe); err != nil {
-		return nil, err
-	}
-
-	mealTypes, err := s.menus.GetMealTypes(ctx, ids)
-	if err != nil {
-		return nil, err
-	}
-
-	// Загружаем шаги приготовления из PostgreSQL.
-	stepsByRecipe, err := s.menus.GetRecipeSteps(ctx, ids)
-
-	if err != nil {
-		return nil, fmt.Errorf(
-			"load menu recipe steps: %w",
-			err,
-		)
-	}
-
-	// Присоединяем инструкции к рецептам.
-	attachMenuSteps(
-		allRecipes,
-		stepsByRecipe,
-	)
-
-	candidates := make(
-		[]RecipeCandidate,
-		0,
-		len(allRecipes),
-	)
-
-	for _, recipe := range allRecipes {
-		candidates = append(candidates, RecipeCandidate{
-			Recipe:    recipe,
-			MealTypes: mealTypes[recipe.ID],
-		})
 	}
 
 	// Переводим продукты холодильника в формат
@@ -234,12 +128,12 @@ func (s *MenuGenerationService) Generate(
 	// Запускаем уже протестированный алгоритм.
 	selected, err := s.selector.Select(
 		MenuSelectionRequest{
-			DishCount:                 input.DishCount,
-			Servings:                  profile.FamilySize,
-			MaxCookingMinutes:         input.MaxCookingMinutes,
-			PreferInventory:           input.PreferInventory,
-			MealTypes:                 input.MealTypes,
-			HasUnverifiedRestrictions: false,
+			DishCount:         input.DishCount,
+			Servings:          profile.FamilySize,
+			MaxCookingMinutes: input.MaxCookingMinutes,
+			PreferInventory:   input.PreferInventory,
+			MealTypes:         input.MealTypes,
+			Favorites:         profile.Favorites,
 		},
 		candidates,
 		inventory,
@@ -256,6 +150,8 @@ func (s *MenuGenerationService) Generate(
 	for _, item := range selected {
 		items = append(items, domain.MenuItem{
 			RecipeID:          item.RecipeID,
+			Revision:          item.Revision,
+			CookingTime:       item.CookingTimeMinutes,
 			Title:             item.Title,
 			Servings:          item.Servings,
 			InventoryCoverage: item.InventoryCoverage,
@@ -285,4 +181,8 @@ func attachMenuIngredients(
 		recipes[i].Ingredients = composition
 	}
 	return nil
+}
+
+func (s *MenuGenerationService) Latest(ctx context.Context, userID int64) (*domain.Menu, error) {
+	return s.menus.Latest(ctx, userID)
 }

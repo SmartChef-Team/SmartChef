@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"smartchef/internal/domain"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/jmoiron/sqlx/types"
 	"github.com/lib/pq"
 )
 
@@ -60,6 +62,7 @@ type ShoppingListItemRecord struct {
 }
 
 type ShoppingListRecord struct {
+	Pricing   types.JSONText           `json:"pricing" db:"pricing"`
 	ID        int64                    `db:"id" json:"id"`
 	UserID    int64                    `db:"user_id" json:"user_id"`
 	MenuID    int64                    `db:"menu_id" json:"menu_id"`
@@ -424,7 +427,7 @@ func (r *ShoppingListRepository) GetByID(
 				user_id,
 				menu_id,
 				status,
-				created_at
+				created_at, COALESCE(pricing,'null'::jsonb) AS pricing
 			FROM shopping_lists
 			WHERE id = $1
 			  AND user_id = $2
@@ -444,6 +447,9 @@ func (r *ShoppingListRepository) GetByID(
 		)
 	}
 
+	if _, err = r.menus.GetByID(ctx, userID, result.MenuID); err != nil {
+		return nil, err
+	}
 	result.Items = make([]ShoppingListItemRecord, 0)
 
 	err = r.db.SelectContext(
@@ -479,4 +485,18 @@ func (r *ShoppingListRepository) GetByID(
 	}
 
 	return &result, nil
+}
+
+func (r *ShoppingListRepository) SavePricing(ctx context.Context, userID, listID int64, pricing domain.Pricing) error {
+	data, err := json.Marshal(pricing)
+	if err != nil {
+		return err
+	}
+	var updated int64
+	err = r.db.QueryRowContext(ctx, `UPDATE shopping_lists SET pricing=$3::jsonb, updated_at=now()
+ WHERE user_id=$1 AND id=$2 RETURNING id`, userID, listID, string(data)).Scan(&updated)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrShoppingListNotFound
+	}
+	return err
 }

@@ -8,16 +8,17 @@ import (
 )
 
 type ShoppingListGenerationService struct {
+	prices     PriceProvider
 	repo       *repository.ShoppingListRepository
 	calculator *ShoppingListService
 }
 
 func NewShoppingListGenerationService(
-	repo *repository.ShoppingListRepository,
+	repo *repository.ShoppingListRepository, prices PriceProvider,
 ) *ShoppingListGenerationService {
 
 	return &ShoppingListGenerationService{
-		repo:       repo,
+		repo: repo, prices: prices,
 		calculator: NewShoppingListService(),
 	}
 }
@@ -98,12 +99,16 @@ func (s *ShoppingListGenerationService) Generate(
 
 	// 5. Сохраняем список одной транзакцией.
 	// Пустой список означает, что всё уже есть.
-	return s.repo.Create(
+	list, err := s.repo.Create(
 		ctx,
 		userID,
 		menuID,
 		needed,
 	)
+	if err != nil {
+		return nil, err
+	}
+	return s.priceList(ctx, list)
 }
 
 // GetByID возвращает сохранённый список покупок.

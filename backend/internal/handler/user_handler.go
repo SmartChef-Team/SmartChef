@@ -16,6 +16,7 @@ import (
 )
 
 type UserProfileStore interface {
+	DeleteRestriction(context.Context, int64, int64) error
 	GetByID(ctx context.Context, id int64) (*domain.User, error)
 	GetRestrictions(ctx context.Context, userID int64) ([]domain.UserRestriction, error)
 	AddRestriction(ctx context.Context, restriction *domain.UserRestriction) (*domain.UserRestriction, error)
@@ -71,6 +72,9 @@ func (h *UserHandler) GetRestrictions(c *gin.Context) {
 		return
 	}
 
+	if restrictions == nil {
+		restrictions = []domain.UserRestriction{}
+	}
 	c.JSON(http.StatusOK, restrictions)
 }
 
@@ -88,6 +92,11 @@ func (h *UserHandler) AddRestriction(c *gin.Context) {
 		return
 	}
 
+	req.Value = strings.TrimSpace(req.Value)
+	if req.Value == "" || strings.ContainsRune(req.Value, 0) || utf8.RuneCountInString(req.Value) > 255 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Введите от 1 до 255 символов"})
+		return
+	}
 	restriction := &domain.UserRestriction{
 		UserID: id,
 		Type:   req.Type,
@@ -96,7 +105,7 @@ func (h *UserHandler) AddRestriction(c *gin.Context) {
 
 	createdRestriction, err := h.repo.AddRestriction(c.Request.Context(), restriction)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not add restriction"})
+		preferenceError(c, err)
 		return
 	}
 
@@ -175,4 +184,18 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 		Address:         user.Address,
 		EmailVerifiedAt: user.EmailVerifiedAt,
 	})
+}
+
+func (h *UserHandler) DeleteRestriction(c *gin.Context) {
+	user, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	id, idErr := strconv.ParseInt(c.Param("restrictionId"), 10, 64)
+	if err != nil || idErr != nil || user < 1 || id < 1 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user or restriction id"})
+		return
+	}
+	if err = h.repo.DeleteRestriction(c.Request.Context(), user, id); err != nil {
+		preferenceError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
 }

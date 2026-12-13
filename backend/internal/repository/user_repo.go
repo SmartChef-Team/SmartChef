@@ -54,12 +54,12 @@ func (r *UserRepository) GetRestrictions(
 	ctx context.Context,
 	userID int64,
 ) ([]domain.UserRestriction, error) {
-	var restrictions []domain.UserRestriction
+	restrictions := []domain.UserRestriction{}
 
 	const query = `
         SELECT id, user_id, type, value
         FROM user_restrictions
-        WHERE user_id = $1
+        WHERE user_id = $1 ORDER BY id
     `
 
 	if err := r.db.SelectContext(
@@ -81,6 +81,7 @@ func (r *UserRepository) AddRestriction(
 	const query = `
         INSERT INTO user_restrictions (user_id, type, "value")
         VALUES ($1, $2, $3)
+        ON CONFLICT (user_id,type,lower(btrim(value))) DO NOTHING
         RETURNING id
     `
 
@@ -92,6 +93,9 @@ func (r *UserRepository) AddRestriction(
 		restriction.Value,
 	).Scan(&restriction.ID)
 
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrPreferenceExists
+	}
 	if err != nil {
 		return nil, fmt.Errorf("add restriction: %w", err)
 	}
@@ -166,4 +170,9 @@ func (r *UserRepository) UpdateProfile(
 		return nil, fmt.Errorf("update user profile: %w", err)
 	}
 	return &user, nil
+}
+
+func (r *UserRepository) DeleteRestriction(ctx context.Context, user, restriction int64) error {
+	var id int64
+	return r.db.QueryRowContext(ctx, "DELETE FROM user_restrictions WHERE user_id=$1 AND id=$2 RETURNING id", user, restriction).Scan(&id)
 }

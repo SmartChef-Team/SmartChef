@@ -34,6 +34,7 @@ type MenuSelectionRequest struct {
 	PreferInventory           bool
 	MealTypes                 []string
 	HasUnverifiedRestrictions bool
+	Favorites                 []int64
 }
 
 // RecipeCandidate объединяет рецепт и его типы приёма пищи.
@@ -52,6 +53,7 @@ type IngredientStock struct {
 
 // SelectedRecipe — результат выбора одного блюда.
 type SelectedRecipe struct {
+	Revision           int64   `json:"-"`
 	RecipeID           int64   `json:"recipe_id"`
 	Title              string  `json:"title"`
 	Servings           int     `json:"servings"`
@@ -84,9 +86,6 @@ func (s *RecipeSelectionService) Select(
 		return nil, ErrInvalidMenuSelection
 	}
 
-	// Пока отсутствует полноценный модуль проверки
-	// аллергенов и диет, подбор для таких пользователей
-	// не разрешаем.
 	if request.HasUnverifiedRestrictions {
 		return nil, ErrUnverifiedMenuRestrictions
 	}
@@ -168,6 +167,11 @@ func (s *RecipeSelectionService) Select(
 	// Третий этап — выбираем блюда.
 	selected := make([]SelectedRecipe, 0, request.DishCount)
 
+	favorites := make(map[int64]bool, len(request.Favorites))
+	for _, id := range request.Favorites {
+		favorites[id] = true
+	}
+	usedMeals := map[string]bool{}
 	usedRecipes := make(map[int64]bool)
 	usedIngredients := make(map[int64]bool)
 
@@ -205,6 +209,17 @@ func (s *RecipeSelectionService) Select(
 				score += coverage * 100
 			}
 
+			// Soft preferences only rank dishes that passed every mandatory check.
+			for _, ingredient := range recipe.Ingredients {
+				if favorites[ingredient.IngredientID] {
+					score += 5
+					break
+				}
+			}
+			if request.DishCount > 1 && nextMeal(candidate.MealTypes, allowedTypes, usedMeals) != "" {
+				score += 12
+			}
+
 			if bestIndex == -1 ||
 				score > bestScore+1e-9 ||
 				(math.Abs(score-bestScore) <= 1e-9 &&
@@ -224,6 +239,7 @@ func (s *RecipeSelectionService) Select(
 
 		selected = append(selected, SelectedRecipe{
 			RecipeID:           chosen.ID,
+			Revision:           chosen.Revision,
 			Title:              chosen.Title,
 			Servings:           request.Servings,
 			CookingTimeMinutes: chosen.CookingTime,
@@ -231,6 +247,9 @@ func (s *RecipeSelectionService) Select(
 		})
 
 		usedRecipes[chosen.ID] = true
+		if meal := nextMeal(filtered[bestIndex].MealTypes, allowedTypes, usedMeals); meal != "" {
+			usedMeals[meal] = true
+		}
 
 		// Учитываем, что продукты, выделенные для
 		// одного блюда, уже нельзя использовать повторно
@@ -350,4 +369,16 @@ func calculateOverlap(
 
 	return float64(repeated) /
 		float64(len(recipe.Ingredients))
+}
+
+// Prefer covering different main meals before repeating one. Snacks remain
+// eligible and get the same bonus when the user explicitly selects them.
+func nextMeal(types []string, allowed, used map[string]bool) string {
+	for _, meal := range types {
+		if used[meal] || (len(allowed) > 0 && !allowed[meal]) || (len(allowed) == 0 && meal == "snack") {
+			continue
+		}
+		return meal
+	}
+	return ""
 }

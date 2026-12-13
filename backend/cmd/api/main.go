@@ -12,6 +12,7 @@ import (
 	"smartchef/internal/middleware"
 	"smartchef/internal/repository"
 	"smartchef/internal/service"
+	"smartchef/internal/vkusvill"
 
 	"github.com/joho/godotenv"
 )
@@ -175,8 +176,12 @@ func run() error {
 	shoppingListRepo := repository.NewShoppingListRepository(db)
 
 	// Сервис генерации списков покупок.
+	var provider service.PriceProvider
+	if os.Getenv("VKUSVILL_ENABLED") != "false" {
+		provider = vkusvill.New(os.Getenv("VKUSVILL_TOKEN"))
+	}
 	shoppingListService := service.NewShoppingListGenerationService(
-		shoppingListRepo,
+		shoppingListRepo, provider,
 	)
 
 	// HTTP-обработчик списков покупок.
@@ -186,6 +191,7 @@ func run() error {
 
 	router := handler.SetupRouter(
 		userHandler,
+		handler.NewPreferencesHandler(repository.NewPreferencesRepository(db)),
 		authHandler,
 		verificationHandler,
 		resendHandler,
@@ -201,8 +207,12 @@ func run() error {
 		shoppingListHandler,
 	)
 
-	log.Println("SmartChef API запускается на :8080")
-	if err := router.Run(":8080"); err != nil {
+	addr := os.Getenv("API_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	log.Printf("SmartChef API запускается на %s", addr)
+	if err := router.Run(addr); err != nil {
 		return fmt.Errorf("run API server: %w", err)
 	}
 	return nil
