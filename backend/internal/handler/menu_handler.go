@@ -10,12 +10,14 @@ import (
 
 	"smartchef/internal/domain"
 	"smartchef/internal/middleware"
+	"smartchef/internal/repository"
 	"smartchef/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
 
 type MenuGenerator interface {
+	Latest(context.Context, int64) (*domain.Menu, error)
 	Generate(
 		context.Context,
 		int64,
@@ -43,7 +45,7 @@ type GenerateMenuRequest struct {
 	MaxCookingMinutes int `json:"max_cooking_minutes" binding:"required,gt=0"`
 
 	PreferInventory bool     `json:"prefer_inventory"`
-	MealTypes       []string `json:"meal_types"`
+	MealTypes       []string `json:"meal_types" binding:"omitempty,dive,oneof=breakfast lunch dinner snack"`
 }
 
 func (h *MenuHandler) Generate(c *gin.Context) {
@@ -77,6 +79,8 @@ func (h *MenuHandler) Generate(c *gin.Context) {
 
 	if err != nil {
 		switch {
+		case errors.Is(err, repository.ErrMenuRequiresRegeneration):
+			c.JSON(http.StatusConflict, gin.H{"error": "menu requires regeneration"})
 		case errors.Is(err, service.ErrInvalidMenuSelection):
 			c.JSON(http.StatusBadRequest, gin.H{
 				"error": "invalid menu parameters",
@@ -118,19 +122,22 @@ func (h *MenuHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	menuID, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil || menuID <= 0 {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "invalid menu id",
-		})
+	var menu *domain.Menu
+	var err error
+	if c.Param("id") == "latest" {
+		menu, err = h.service.Latest(c.Request.Context(), principal.UserID)
+	} else {
+		id, e := strconv.ParseInt(c.Param("id"), 10, 64)
+		if e != nil || id < 1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid menu id"})
+			return
+		}
+		menu, err = h.service.GetByID(c.Request.Context(), principal.UserID, id)
+	}
+	if errors.Is(err, repository.ErrMenuRequiresRegeneration) {
+		c.JSON(http.StatusConflict, gin.H{"error": "menu requires regeneration"})
 		return
 	}
-
-	menu, err := h.service.GetByID(
-		c.Request.Context(),
-		principal.UserID,
-		menuID,
-	)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		c.JSON(http.StatusNotFound, gin.H{

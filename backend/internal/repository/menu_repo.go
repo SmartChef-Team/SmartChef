@@ -22,6 +22,7 @@ type MenuInventoryItem struct {
 type MenuUserContext struct {
 	FamilySize        int
 	RestrictionsCount int
+	Favorites         []int64
 	Inventory         []MenuInventoryItem
 }
 
@@ -42,7 +43,7 @@ func (r *MenuRepository) LoadUserContext(
 	if err := r.db.GetContext(
 		ctx,
 		&result.FamilySize,
-		`SELECT family_size FROM users WHERE id = $1`,
+		`SELECT COALESCE(family_size, 1) FROM users WHERE id = $1`,
 		userID,
 	); err != nil {
 		return result, fmt.Errorf("load family size: %w", err)
@@ -57,6 +58,11 @@ func (r *MenuRepository) LoadUserContext(
 		return result, fmt.Errorf("check restrictions: %w", err)
 	}
 
+	favorites, err := NewPreferencesRepository(r.db).Favorites(ctx, userID)
+	if err != nil {
+		return result, fmt.Errorf("read menu favorites: %w", err)
+	}
+	result.Favorites = favorites
 	result.Inventory = make([]MenuInventoryItem, 0)
 
 	const query = `
@@ -162,47 +168,11 @@ func (r *MenuRepository) Create(
 	}
 
 	const insertItem = `
-	INSERT INTO menu_items (
-		menu_id,
-		recipe_id,
-		position,
-		servings,
-		inventory_coverage
-	)
-	SELECT
-		$1,
-		r.id,
-		$3,
-		$4,
-		$5
-	FROM recipes r
-	WHERE r.id = $2
-	  AND r.review_status = 'approved'
-	  AND NOT EXISTS (
-	      SELECT 1
-	      FROM user_restrictions ur
-	      WHERE ur.user_id = $6
-	        AND (
-	            lower(btrim(ur.type)) NOT IN (
-	                'allergy',
-	                'diet',
-	                'dislike'
-	            )
-	            OR btrim(ur."value") = ''
-	            OR NOT EXISTS (
-	                SELECT 1
-	                FROM recipe_restriction_checks rc
-	                WHERE rc.recipe_id = r.id
-	                  AND rc.restriction_type =
-	                      lower(btrim(ur.type))
-	                  AND rc.restriction_value =
-	                      lower(btrim(ur."value"))
-	                  AND rc.is_compatible = TRUE
-	            )
-	        )
-	  )
-	RETURNING id
-`
+ INSERT INTO menu_items (menu_id,recipe_id,position,servings,inventory_coverage,recipe_revision)
+ SELECT $1,r.id,$3,$4,$5,r.revision FROM recipes r
+ WHERE r.id=$2 AND r.review_status='approved' AND r.revision=$7
+ AND recipe_allowed(r.id,r.revision,$6)
+ RETURNING id`
 
 	for i, item := range items {
 		item.Position = i + 1
@@ -215,16 +185,12 @@ func (r *MenuRepository) Create(
 			item.Position,
 			item.Servings,
 			item.InventoryCoverage,
-			userID,
+			userID, item.Revision,
 		).Scan(&item.ID)
 
 		if err != nil {
 			if err == sql.ErrNoRows {
-				return nil, fmt.Errorf(
-					"recipe %d is no longer approved: %w",
-					item.RecipeID,
-					err,
-				)
+				return nil, ErrMenuRequiresRegeneration
 			}
 
 			return nil, fmt.Errorf(
@@ -255,7 +221,8 @@ func (r *MenuRepository) GetByID(
 			user_id,
 			requested_count,
 			status,
-			created_at
+			created_at,
+ (SELECT sl.id FROM shopping_lists sl WHERE sl.menu_id=menus.id AND sl.user_id=menus.user_id) AS shopping_list_id
 		FROM menus
 		WHERE id = $1
 		  AND user_id = $2
@@ -276,7 +243,7 @@ func (r *MenuRepository) GetByID(
 	const getItems = `
 		SELECT
 			mi.id,
-			mi.recipe_id,
+			mi.recipe_id,mi.recipe_revision,r.cooking_time_minutes AS cooking_time,
 			r.title,
 			mi.position,
 			mi.servings,
@@ -284,7 +251,7 @@ func (r *MenuRepository) GetByID(
 		FROM menu_items mi
 		JOIN recipes r
 			ON r.id = mi.recipe_id
-		WHERE mi.menu_id = $1
+		WHERE mi.menu_id = $1 AND r.review_status='approved' AND r.revision=mi.recipe_revision AND recipe_allowed(r.id,r.revision,$2)
 		ORDER BY mi.position
 	`
 
@@ -292,34 +259,14 @@ func (r *MenuRepository) GetByID(
 		ctx,
 		&menu.Items,
 		getItems,
-		menuID,
+		menuID, userID,
 	); err != nil {
 		return nil, fmt.Errorf("load menu items: %w", err)
 	}
 
-	// Проверяем, что сохранённые блюда по-прежнему
-	// совместимы с актуальными ограничениями.
-	recipeIDs := make([]int64, 0, len(menu.Items))
-
-	for _, item := range menu.Items {
-		recipeIDs = append(recipeIDs, item.RecipeID)
+	// A stale or inaccessible dish invalidates the entire saved menu.
+	if len(menu.Items) != menu.RequestedCount {
+		return nil, ErrMenuRequiresRegeneration
 	}
-
-	allowedIDs, err := r.GetCompatibleRecipeIDs(
-		ctx,
-		userID,
-		recipeIDs,
-	)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for _, item := range menu.Items {
-		if !allowedIDs[item.RecipeID] {
-			return nil, ErrMenuRequiresRegeneration
-		}
-	}
-
 	return &menu, nil
 }

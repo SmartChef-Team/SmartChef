@@ -106,3 +106,5 @@ func TestUpdateProfileRequiresJWT(t *testing.T) {
 		t.Fatalf("unexpected response: %d", rec.Code)
 	}
 }
+
+func (f *fakeProfileStore) DeleteRestriction(context.Context, int64, int64) error { return nil }

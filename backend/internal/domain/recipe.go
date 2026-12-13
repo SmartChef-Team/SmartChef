@@ -14,6 +14,7 @@ type RecipeIngredientDetail struct {
 }
 
 type Recipe struct {
+	Revision     int64  `db:"revision" json:"-"`
 	ID           int64  `db:"id" json:"id"`
 	Title        string `db:"title" json:"title"`
 	Description  string `db:"description" json:"description"`

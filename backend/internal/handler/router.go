@@ -8,6 +8,7 @@ import (
 
 func SetupRouter(
 	userHandler *UserHandler,
+	preferences *PreferencesHandler,
 	authHandler *AuthHandler,
 	verificationHandler *EmailVerificationHandler,
 	resendHandler *ResendVerificationHandler,
@@ -47,10 +48,17 @@ func SetupRouter(
 		auth.GET("/me", requireAuth, meHandler.Me)
 	}
 
+	api.GET("/kitchen-appliances", preferences.Appliances)
 	users := api.Group("/users")
 	users.Use(requireAuth)
 	{
 		ownerOnly := middleware.RequireSameUserID("id")
+		users.DELETE("/:id/restrictions/:restrictionId", ownerOnly, userHandler.DeleteRestriction)
+		users.GET("/:id/favorites", ownerOnly, preferences.Favorites)
+		users.POST("/:id/favorites", ownerOnly, preferences.AddFavorite)
+		users.DELETE("/:id/favorites/:ingredientId", ownerOnly, preferences.DeleteFavorite)
+		users.GET("/:id/kitchen-settings", ownerOnly, preferences.Kitchen)
+		users.PUT("/:id/kitchen-settings", ownerOnly, preferences.ReplaceKitchen)
 
 		users.GET(
 			"/:id",
@@ -161,6 +169,8 @@ func SetupRouter(
 			"/generate",
 			shoppingListHandler.Generate,
 		)
+
+		shoppingLists.POST("/:id/refresh-prices", shoppingListHandler.RefreshPrices)
 
 		// Получить существующий список покупок.
 		shoppingLists.GET(
